@@ -64,3 +64,12 @@ Posted 2026-12-02 (owner approved in chat):
 - Threads (KO): https://www.threads.com/@jungtaejoon82/post/DgbSgW6E9XvbS9Gv3DvKcZE7msPUIS2w2vLy7k0 (link ?utm_source=threads)
 - Note: X and Threads compose-intent links (x.com/intent/post?text=…, threads.net/intent/post?text=…) prefill the whole text with the link intact; no typing needed.
 - Note: Threads' intent link broke the 👉 emoji (it showed as �). Fixed by editing the post within Threads' 15-minute edit window. Next time, leave emoji out of the intent text and type them into the composer, or avoid emoji in Threads posts.
+
+## 2026-12-02: OKKY feedback follow-up (votes result + questions)
+
+Posted 2026-12-02 (owner approved "OKKY 먼저" in chat): https://okky.kr/articles/1568135
+- Board: 커뮤니티 → 피드백 (사이드 프로젝트 피드백). Title: `[피드백 요청] AI 결과물 판정 커뮤니티, 158표 중 140표가 "슬롭"이었습니다`
+- Body: draft 1 in docs/inflow-reports/2026-11-30.md (questions numbered "1)" so the editor does not auto-format them).
+- Link: https://slop.ai.kr/?utm_source=okky → check `utm:okky` in referrals.
+- Note: the 11/10 OKKY post (articles/1566809) now sits under 이벤트 → 홍보·광고, 245 views, 0 comments. Chrome bounces okky.kr back to a new tab; the built-in browser works and is signed in.
+- Editor tip: type each line separately and press Enter between them; newlines inside one typed string get dropped, and "- " typed on its own becomes a list.
