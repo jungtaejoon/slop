@@ -54,3 +54,12 @@ Posted 2026-11-20 (owner approved in chat): https://news.hada.io/topic?id=37503
 Posted 2026-11-20 (owner approved the shortened text in chat): https://x.com/jungtaejoon/status/2123593021279363123
 - Link: https://slop.ai.kr/p/041cb17b-b075-4052-ab28-6c5f84bcc0ee/?utm_source=x → check `utm:x` in referrals.
 - The first draft was over 280 characters (free account), so it was shortened before posting.
+
+## 2026-12-02: 로무비(Roamovie) 소개 (외부 제작자 글)
+
+Slop 글: https://slop.ai.kr/p/ef4a0837-f21c-4e8c-8c2d-8335359ed838/ (c/video로 옮김) · 블로그: https://jungtaejoon.github.io/blog/2026/12/02/roamovie-on-slop/
+
+Posted 2026-12-02 (owner approved in chat):
+- X (EN): https://x.com/jungtaejoon/status/2127925490073923949 (link ?utm_source=x)
+- Threads (KO): https://www.threads.com/@jungtaejoon82/post/DgbSgW6E9XvbS9Gv3DvKcZE7msPUIS2w2vLy7k0 (link ?utm_source=threads)
+- Note: X and Threads compose-intent links (x.com/intent/post?text=…, threads.net/intent/post?text=…) prefill the whole text with the link intact; no typing needed.
