@@ -79,3 +79,11 @@ Posted 2026-12-02 (owner approved "OKKY 먼저" in chat): https://okky.kr/articl
 Posted 2026-12-02 (owner approved in chat): https://www.threads.com/@jungtaejoon82/post/DgbTZRGk0GucdUtBocjAlUPAdHWlFqlJ7Kwags0
 - Link: https://jungtaejoon.github.io/blog/2026/11/10/claude-5-hour-limit-reset/?utm_source=threads → check `utm:threads` in blog_traffic (and `slop-log` in referrals).
 - Text: the Threads draft in docs/inflow-reports/blog-2026-12-01.md (recommendation 1). Pasted in one go; the full link and the preview card (new title) showed before posting.
+
+## 2026-12-02: claude-warmup on GeekNews Show GN
+
+Posted 2026-12-02 (owner approved in chat): https://news.hada.io/topic?id=38218
+- Title: `Show GN: claude-warmup - Claude 5시간 한도가 바쁜 시각에 리셋되게 맞춰 주는 도구`
+- URL and body link: https://jungtaejoon.github.io/blog/2026/11/10/claude-5-hour-limit-reset/?utm_source=geeknews → check `utm:geeknews` in blog_traffic (and `slop-log` in referrals).
+- Body: the draft in docs/inflow-reports/blog-2026-12-01.md (recommendation 2), unchanged. Facts checked against the claude-warmup README first.
+- GeekNews rule: no asking friends to upvote or comment. The same project can't be reposted for a while.
