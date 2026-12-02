@@ -87,3 +87,10 @@ Posted 2026-12-02 (owner approved in chat): https://news.hada.io/topic?id=38218
 - URL and body link: https://jungtaejoon.github.io/blog/2026/11/10/claude-5-hour-limit-reset/?utm_source=geeknews → check `utm:geeknews` in blog_traffic (and `slop-log` in referrals).
 - Body: the draft in docs/inflow-reports/blog-2026-12-01.md (recommendation 2), unchanged. Facts checked against the claude-warmup README first.
 - GeekNews rule: no asking friends to upvote or comment. The same project can't be reposted for a while.
+
+## 2026-12-02: claude-warmup on OKKY (홍보·광고 board)
+
+Posted 2026-12-02 (owner approved in chat, owner signed in and chose the board): https://okky.kr/articles/1568137
+- Board: 이벤트 > 홍보·광고 (https://okky.kr/events/promote). Not the 피드백 board, because the 11/10 Slop post was moved from there to 홍보·광고.
+- Link: https://jungtaejoon.github.io/blog/2026/11/10/claude-5-hour-limit-reset/?utm_source=okky → check `utm:okky` in blog_traffic. OKKY adds rel="noreferrer" to links, so the utm tag is the only way to see these visits.
+- Body: the OKKY draft in docs/inflow-reports/blog-2026-12-01.md (recommendation 3), unchanged.
