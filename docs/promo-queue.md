@@ -63,3 +63,4 @@ Posted 2026-12-02 (owner approved in chat):
 - X (EN): https://x.com/jungtaejoon/status/2127925490073923949 (link ?utm_source=x)
 - Threads (KO): https://www.threads.com/@jungtaejoon82/post/DgbSgW6E9XvbS9Gv3DvKcZE7msPUIS2w2vLy7k0 (link ?utm_source=threads)
 - Note: X and Threads compose-intent links (x.com/intent/post?text=…, threads.net/intent/post?text=…) prefill the whole text with the link intact; no typing needed.
+- Note: Threads' intent link broke the 👉 emoji (it showed as �). Fixed by editing the post within Threads' 15-minute edit window. Next time, leave emoji out of the intent text and type them into the composer, or avoid emoji in Threads posts.
