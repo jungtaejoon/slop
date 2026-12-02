@@ -73,3 +73,9 @@ Posted 2026-12-02 (owner approved "OKKY 먼저" in chat): https://okky.kr/articl
 - Link: https://slop.ai.kr/?utm_source=okky → check `utm:okky` in referrals.
 - Note: the 11/10 OKKY post (articles/1566809) now sits under 이벤트 → 홍보·광고, 245 views, 0 comments. Chrome bounces okky.kr back to a new tab; the built-in browser works and is signed in.
 - Editor tip: type each line separately and press Enter between them; newlines inside one typed string get dropped, and "- " typed on its own becomes a list.
+
+## 2026-12-02: claude-warmup blog post on Threads (Korean)
+
+Posted 2026-12-02 (owner approved in chat): https://www.threads.com/@jungtaejoon82/post/DgbTZRGk0GucdUtBocjAlUPAdHWlFqlJ7Kwags0
+- Link: https://jungtaejoon.github.io/blog/2026/11/10/claude-5-hour-limit-reset/?utm_source=threads → check `utm:threads` in blog_traffic (and `slop-log` in referrals).
+- Text: the Threads draft in docs/inflow-reports/blog-2026-12-01.md (recommendation 1). Pasted in one go; the full link and the preview card (new title) showed before posting.
