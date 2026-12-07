@@ -21,8 +21,50 @@ const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0) + '%';
 let range = 7, site = 'slop', timer = null;
 const BLOG = 'https://jungtaejoon.github.io/blog';
 
+const EXAMS = { psat: 'PSAT', gong9: '9급 공무원', gong7: '7급 공무원', local: '지방직 공무원', realtor: '공인중개사', housing: '주택관리사보', security: '경비지도사',
+  firemgr: '소방시설관리사', labor: '공인노무사', appraiser: '감정평가사', tax: '세무사', customs: '관세사', patent: '변리사', social1: '사회복지사 1급',
+  youthcounsel: '청소년상담사', logistics: '물류관리사', tourguide: '관광통역안내사' };
+const KIND = { past: '기출 한 회', mix: '기출 섞어 풀기', ai: 'AI 모의고사', wrong: '오답 다시 풀기', marked: '체크한 문항 다시 풀기' };
+const DEV = { mobile: '휴대폰', tablet: '태블릿', desktop: '컴퓨터' };
+
+/** alltests 전용: 방문자·기기·시간대, 시험별 풀이, 풀이 방식, 기능 사용 (site_events, 2026-12-07부터) */
+function alltestsExtra(ev, views, bars) {
+  const of = (name) => ev.filter((r) => r.name === name);
+  const tot = (rows) => rows.reduce((a, r) => a + r.n, 0);
+  const by = (rows, f) => sorted(rows.reduce((m, r) => sum(m, f(r), r.n), new Map()));
+  const visits = of('visit'), nv = tot(visits), starts = of('start'), fins = of('finish');
+  if (!ev.length) return `<div class="banner">기기·시간대·시험별 풀이·기능 사용 기록은 2026년 12월 7일부터 쌓여요. 아직 이 기간에는 기록이 없어요.</div>`;
+  const hours = new Map(of('hour').map((r) => [r.detail, 0])); of('hour').forEach((r) => sum(hours, r.detail, r.n));
+  const hmax = Math.max(1, ...hours.values());
+  const hourChart = `<div class="hours">${Array.from({ length: 24 }, (_, h) => { const k = String(h).padStart(2, '0'), n = hours.get(k) || 0;
+    return `<div title="${h}시 ${n}회"><i style="height:${n ? Math.max(4, Math.round((n / hmax) * 100)) : 0}%"></i><span>${h % 6 ? '' : h}</span></div>`; }).join('')}</div>`;
+  const pv = new Map(); views.forEach((v) => { const m = /^\/#\/x\/([a-z0-9_-]+)/.exec(v.path); if (m) sum(pv, m[1], v.views); });
+  const st = new Map(), fi = new Map(); starts.forEach((r) => sum(st, r.exam || '?', r.n)); fins.forEach((r) => sum(fi, r.exam || '?', r.n));
+  const exams = [...new Set([...pv.keys(), ...st.keys()])].sort((a, b) => (st.get(b) || 0) - (st.get(a) || 0) || (pv.get(b) || 0) - (pv.get(a) || 0));
+  const kindRows = by(starts, (r) => { const [mode, kind] = r.detail.split(':'); return `${KIND[kind] || kind || '기타'} · ${mode === 'exam' ? '실전' : '연습'}`; });
+  const ink = of('ink'), inkBy = new Map(by(ink, (r) => r.detail));
+  const feats = [['펜 필기한 문항', tot(ink), `펜 ${inkBy.get('pen') || 0} · 손가락 ${inkBy.get('touch') || 0} · 마우스 ${inkBy.get('mouse') || 0}`],
+    ['⚑ 다시 보기 체크', tot(of('mark')), ''], ['해설 열기', tot(of('expl')), ''], ['수험생 이야기 글', tot(of('talk')), ''],
+    ['이야기 반응 (😵🤔😌👍🚨)', tot(of('react')), ''], ['AI 문항 평가 (👍👎🚨)', tot(of('rate')), by(of('rate'), (r) => ({ good: '👍', bad: '👎', wrong_answer: '🚨' })[r.detail] || r.detail).map(([k, n]) => `${esc(k)} ${n}`).join(' · ')]];
+  const fmax = Math.max(1, ...feats.map((f) => f[1]));
+  return `<div class="statgrid">
+      <section class="panel"><h2>방문자</h2>${nv ? bars([['처음 온 방문', tot(visits.filter((r) => r.detail === 'new'))], ['다시 온 방문', tot(visits.filter((r) => r.detail === 'back'))]].sort((a, b) => b[1] - a[1]), nv) : '<p class="muted">기록 없음</p>'}
+        <h2 style="margin-top:12px">기기</h2>${nv ? bars(by(visits, (r) => DEV[r.device] || '알 수 없음'), nv) : '<p class="muted">기록 없음</p>'}</section>
+      <section class="panel"><h2>시간대별 방문 <span class="hint">(한국 시간)</span></h2>${hourChart}</section>
+    </div>
+    <section class="panel"><h2>시험별</h2><div class="examtbl"><div class="hint">시험</div><div class="hint mono">시험 홈 조회</div><div class="hint mono">풀이 시작</div><div class="hint mono">채점 완료</div>
+      ${exams.map((e) => `<a href="https://alltests.ai.kr/#/x/${esc(e)}" target="_blank" rel="noopener">${esc(EXAMS[e] || e)}</a><b class="mono">${pv.get(e) || 0}</b><b class="mono">${st.get(e) || 0}</b><b class="mono">${fi.get(e) || 0}</b>`).join('')}</div>
+      <p class="hint" style="margin:8px 0 0">채점 완료는 제출 버튼을 누른 횟수예요. 연습 모드는 제출하지 않고 끝나는 경우가 많아요.</p></section>
+    <div class="statgrid">
+      <section class="panel"><h2>풀이 방식</h2>${starts.length ? bars(kindRows, tot(starts)) : '<p class="muted">기록 없음</p>'}</section>
+      <section class="panel"><h2>기능 사용</h2><div class="vstats">${feats.map(([k, n, sub]) => `<div class="vrow"><span>${k}</span><i style="width:${n ? Math.max(3, Math.round((n / fmax) * 100)) : 0}%"></i><b class="mono">${n}</b>${sub ? `<div class="hint" style="grid-column:1/-1;margin:-2px 0 4px">${sub}</div>` : ''}</div>`).join('')}</div>
+        <p class="hint" style="margin:8px 0 0">펜 필기는 한 문항에 여러 획을 그어도 세션당 한 번으로 세요.</p></section>
+    </div>`;
+}
+
 export async function renderStats() {
   clearInterval(timer);
+  { const m = /^#\/stats\/(slop|blog|alltests)\b/.exec(location.hash); if (m) site = m[1]; }
   if (api.me?.role !== 'admin') { app.innerHTML = '<div class="banner warnb">관리자만 볼 수 있어요.</div>'; return; }
   if (!$('#statsRoot')) app.innerHTML = '<div id="statsRoot"><div class="skel"></div></div>';
   await draw();
@@ -32,10 +74,11 @@ export async function renderStats() {
 
 async function draw() {
   const since = kst(new Date(Date.now() - (range - 1) * 864e5)), today = kst();
-  let refs = [], views = [], toSlop = 0;
+  let refs = [], views = [], toSlop = 0, events = [];
   try {
     if (site !== 'slop') {
-      const [rows, slopRefs] = await Promise.all([site === 'blog' ? api.blogStats(since) : api.siteStats(site, since), api.referralStats(since)]);
+      const [rows, slopRefs, ev] = await Promise.all([site === 'blog' ? api.blogStats(since) : api.siteStats(site, since), api.referralStats(since), site === 'alltests' ? api.siteEvents(site, since) : []]);
+      events = ev;
       // same shapes as the Slop data: visits by first page and source, views by page
       refs = rows.filter((r) => r.visits > 0).map((r) => ({ day: r.day, source: r.source, landing: r.path, visits: r.visits }));
       views = rows.map((r) => ({ day: r.day, path: r.path, views: r.views }));
@@ -62,7 +105,7 @@ async function draw() {
   const bars = (rows, total) => `<div class="vstats">${rows.map(([k, n, extra = '']) => `<div class="vrow"><span>${k}</span><i style="width:${Math.max(3, Math.round((n / Math.max(1, rows[0][1])) * 100))}%"></i><b class="mono">${n} <span class="muted">${pct(n, total)}</span></b>${extra}</div>`).join('')}</div>`;
 
   $('#statsRoot').innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;max-width:880px">
-    <div><h1>유입 모니터링</h1><p class="muted" style="margin:4px 0 0">방문은 브라우저 세션당 한 번, 처음 들어온 페이지와 출처만 세요. IP·쿠키 같은 개인 정보는 저장하지 않아요. 1분마다 새로 고쳐요.</p>
+    <div><h1>유입 모니터링${site === 'alltests' ? ' · alltests' : ''}</h1><p class="muted" style="margin:4px 0 0">방문은 브라우저 세션당 한 번, 처음 들어온 페이지와 출처만 세요. IP·쿠키 같은 개인 정보는 저장하지 않아요. 1분마다 새로 고쳐요.</p>
       <div class="chips" style="margin-top:8px">${[['slop', 'Slop'], ['blog', 'Slop 로그(블로그)'], ['alltests', 'alltests']].map(([k, l]) => `<button class="chip${k === site ? ' on' : ''}" data-site="${k}" aria-pressed="${k === site}"><b>${l}</b></button>`).join('')}</div>
       <div class="chips" style="margin-top:6px">${[1, 7, 30, 90].map((n) => `<button class="chip${n === range ? ' on' : ''}" data-range="${n}" aria-pressed="${n === range}">${n === 1 ? '오늘' : `최근 ${n}일`}</button>`).join('')}</div></div>
     <div class="statcards">
@@ -80,6 +123,7 @@ async function draw() {
       <section class="panel"><h2>유입 경로 묶음</h2>${totalV ? bars(sorted(byGroup).map(([g, n]) => [esc(g), n]), totalV) : '<p class="muted">기록 없음</p>'}</section>
       <section class="panel"><h2>출처 사이트</h2>${totalV ? bars(sorted(bySrc).slice(0, 15).map(([s, n]) => [esc(nameOf(s)), n]), totalV) : '<p class="muted">기록 없음</p>'}</section>
     </div>
+    ${site === 'alltests' ? alltestsExtra(events, views, bars) : ''}
     <section class="panel"><h2>처음 들어온 페이지</h2>${totalV ? `<div class="vstats">${sorted(byLand).slice(0, 15).map(([p, n]) => { const top = sorted(landSrc.get(p)).slice(0, 3).map(([s, m]) => `${esc(nameOf(s))} ${m}`).join(' · ');
       return `<div class="vrow"><a${href(p)} data-ugc>${label(p)}</a><b class="mono">${n}</b><div class="hint" style="grid-column:1/-1;margin:-2px 0 4px">${top}</div></div>`; }).join('')}</div>` : '<p class="muted">기록 없음</p>'}</section>
     ${site !== 'slop' ? `<section class="panel"><h2>${site === 'blog' ? '많이 본 글' : '많이 본 화면'}</h2>${topViewed.length ? `<div class="vstats">${topViewed.map(([p, n]) => `<div class="vrow"><a${href(p)}>${label(p)}</a><b class="mono">${n}</b></div>`).join('')}</div>` : '<p class="muted">기록 없음</p>'}</section>` : ''}
