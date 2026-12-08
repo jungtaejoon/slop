@@ -20,7 +20,7 @@ const KIND = { past: '기출 한 회', mix: '기출 섞어 풀기', ai: 'AI 모�
 const DEV = { mobile: '휴대폰', tablet: '태블릿', desktop: '컴퓨터' };
 const TYPES = { home: '홈', exam: '시험 홈', page: '해설 페이지', solve: '풀이', result: '채점 결과', other: '기타' };
 // before this day the site counted Naver's Yeti crawler as a visitor (it has no "bot" in its name)
-const BOT_FIX = '2026-12-08';
+const BOT_FIX = '2026-12-09';
 const EVENTS_FROM = '2026-12-07';
 
 const kst = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -209,7 +209,7 @@ export async function alltestsDashboard(range) {
       ${listBars(sorted(byPage).slice(0, 12).map(([p, n]) => [pageLink(p), n]), PV)}</section>
 
     <p class="hint">방문은 브라우저 세션당 한 번, 처음 들어온 페이지와 출처만 세요. IP·쿠키·기기 id 같은 방문자 정보는 저장하지 않아요.
-      12월 8일 전에는 네이버 검색 로봇(Yeti)이 방문으로 섞여 들어와서, 그 전 기록에서는 정적 해설 페이지로 바로 들어온 직접 방문을 로봇으로 보고 뺐어요.
+      12월 8일까지는 네이버 검색 로봇(Yeti)이 방문으로 섞여 들어와서, 그 전 기록에서는 정적 해설 페이지로 바로 들어온 직접 방문을 로봇으로 보고 뺐어요.
       검색어는 구글·네이버가 넘겨주지 않아요. 검색어별 노출·클릭은 구글 서치 콘솔과 네이버 서치어드바이저에서 봐요. 내 방문을 빼려면 쓰는 브라우저에서 alltests.ai.kr/?notrack=1 을 한 번 여세요.</p>
   </div>`;
 }
