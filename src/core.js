@@ -97,7 +97,7 @@ export const REC_REASONS = { taste: '좋아한 글과 비슷해요', new: '새 �
 export const REC_SEED = Math.floor(Math.random() * 1e6);
 
 export function countView(key) {
-  if (!key || navigator.webdriver || /bot|crawl|spider|slurp|headless|preview/i.test(navigator.userAgent)) return;
+  if (!key || navigator.webdriver || /bot|crawl|spider|slurp|headless|preview|lighthouse|yeti|daumoa|daum\/\d|scrap|python|curl|wget|httpclient|okhttp|java\/|facebookexternalhit|bytespider|ia_archiver/i.test(navigator.userAgent)) return;
   const pid = /^p\/([0-9a-f-]{36})$/.exec(key); if (pid) markSeen(pid[1]);
   try { const seen = JSON.parse(sessionStorage.getItem('slop-seen') || '[]'); if (seen.includes(key)) return; seen.push(key); sessionStorage.setItem('slop-seen', JSON.stringify(seen.slice(-300))); } catch { /* count anyway */ }
   api.trackView?.(key);
@@ -123,7 +123,7 @@ export function referralSource(ref, search = '') {
   return host.replace(/[^a-z0-9.-]/g, '').slice(0, 60) || 'direct';
 }
 export function countReferral(landing) {
-  if (navigator.webdriver || /bot|crawl|spider|slurp|headless|preview/i.test(navigator.userAgent)) return;
+  if (navigator.webdriver || /bot|crawl|spider|slurp|headless|preview|lighthouse|yeti|daumoa|daum\/\d|scrap|python|curl|wget|httpclient|okhttp|java\/|facebookexternalhit|bytespider|ia_archiver/i.test(navigator.userAgent)) return;
   try { if (sessionStorage.getItem('slop-ref')) return; sessionStorage.setItem('slop-ref', '1'); } catch { /* count anyway */ }
   const src = referralSource(document.referrer, location.search);
   if (src) api.trackReferral?.(src, landing || 'other');
