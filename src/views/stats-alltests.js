@@ -1,21 +1,11 @@
 // admins: alltests.ai.kr dashboard — visits and sources (site_traffic, from 2026-11-20) and what people do (site_events, from 2026-12-07)
 import { api } from '../core.js';
 import { esc } from '../text.js';
+import { GCOLOR, kst, sum, sorted, tot, pct, num, groupOf, nameOf, delta, listBars, trendChart, hourChart, dayLabel } from './stats-common.js';
 
 const EXAMS = { psat: 'PSAT', gong9: '9급 공무원', gong7: '7급 공무원', local: '지방직 공무원', realtor: '공인중개사', housing: '주택관리사보', security: '경비지도사',
   firemgr: '소방시설관리사', labor: '공인노무사', appraiser: '감정평가사', tax: '세무사', customs: '관세사', patent: '변리사', social1: '사회복지사 1급',
   youthcounsel: '청소년상담사', logistics: '물류관리사', tourguide: '관광통역안내사' };
-const GROUPS = [
-  ['검색', ['google', 'naver', 'daum-kakao', 'bing', 'duckduckgo', 'yahoo']],
-  ['SNS·커뮤니티', ['x', 'facebook', 'instagram', 'threads', 'youtube', 'reddit', 'linkedin', 'disquiet.io', 'github', 'dcinside', 'okky.kr', 'news.hada.io']],
-  ['AI 답변', ['chatgpt', 'perplexity', 'claude']],
-  ['내 사이트', ['slop', 'slop-log', 'jungtaejoon.github.io']],
-  ['직접·북마크', ['direct']],
-];
-const GCOLOR = { '검색': 'var(--gem)', 'SNS·커뮤니티': '#7C6CF0', 'AI 답변': '#D9A400', '내 사이트': 'var(--slop)', '캠페인 링크': '#3B8EDB', '직접·북마크': 'var(--muted)', '기타 사이트': '#9C7A54' };
-const NAMES = { google: 'Google', naver: '네이버', 'daum-kakao': '다음·카카오', bing: 'Bing', duckduckgo: 'DuckDuckGo', yahoo: 'Yahoo', x: 'X(트위터)', facebook: '페이스북',
-  instagram: '인스타그램', threads: '스레드', youtube: '유튜브', reddit: '레딧', dcinside: '디시인사이드', chatgpt: 'ChatGPT', perplexity: 'Perplexity', claude: 'Claude',
-  slop: 'Slop', 'slop-log': 'Slop 로그(블로그)', direct: '직접 입력·북마크' };
 const KIND = { past: '기출 한 회', mix: '기출 섞어 풀기', ai: 'AI 모의고사', wrong: '오답 다시 풀기', marked: '체크한 문항 다시 풀기' };
 const DEV = { mobile: '휴대폰', tablet: '태블릿', desktop: '컴퓨터' };
 const TYPES = { home: '홈', exam: '시험 홈', page: '해설 페이지', solve: '풀이', result: '채점 결과', other: '기타' };
@@ -23,14 +13,6 @@ const TYPES = { home: '홈', exam: '시험 홈', page: '해설 페이지', solve
 const BOT_FIX = '2026-12-09';
 const EVENTS_FROM = '2026-12-07';
 
-const kst = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
-const sum = (m, k, n) => m.set(k, (m.get(k) || 0) + n);
-const sorted = (m) => [...m.entries()].sort((a, b) => b[1] - a[1]);
-const tot = (rows, f = (r) => r.n) => rows.reduce((a, r) => a + f(r), 0);
-const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0) + '%';
-const num = (n) => n.toLocaleString('ko-KR');
-const groupOf = (s) => (GROUPS.find(([, l]) => l.includes(s)) || [s.startsWith('utm:') ? '캠페인 링크' : '기타 사이트'])[0];
-const nameOf = (s) => NAMES[s] || (s.startsWith('utm:') ? `링크 표시 · ${s.slice(4)}` : s);
 const isStatic = (p) => p !== '/' && !p.startsWith('/#/');
 
 function decode(p) {
@@ -68,36 +50,8 @@ function labelOf(p) {
 const pageLink = (p) => { const t = TYPES[typeOf(p)], l = labelOf(p); return `<a${hrefOf(p)}>${l === t ? '' : `<span class="tp">${t}</span>`}${esc(l)}</a>`; };
 const hrefOf = (p) => (['solve', 'result', 'other'].includes(typeOf(p)) ? '' : ` href="https://alltests.ai.kr${esc(p)}" target="_blank" rel="noopener"`);
 
-function delta(cur, prev, hasPrev) {
-  if (!hasPrev) return '<span class="dl na">비교할 이전 기록 없음</span>';
-  if (!prev) return cur ? '<span class="dl up">새로 생김</span>' : '<span class="dl na">이전 기간과 같음</span>';
-  const d = Math.round(((cur - prev) / prev) * 100);
-  return `<span class="dl ${d > 0 ? 'up' : d < 0 ? 'down' : 'na'}">${d > 0 ? '▲' : d < 0 ? '▼' : ''} ${Math.abs(d)}% <span class="muted">이전 ${num(prev)}</span></span>`;
-}
-const listBars = (rows, total, opts = {}) => rows.length ? `<div class="vstats">${rows.map(([k, n, sub]) => `<div class="vrow"><span>${k}</span><i style="width:${n ? Math.max(3, Math.round((n / Math.max(1, rows[0][1])) * 100)) : 0}%${opts.color ? `;background:${opts.color}` : ''}"></i><b class="mono">${num(n)}${total ? ` <span class="muted">${pct(n, total)}</span>` : ''}</b>${sub ? `<div class="hint sub">${sub}</div>` : ''}</div>`).join('')}</div>` : '<p class="muted">기록 없음</p>';
 
-/** columns = visits per day, line = page views per day */
-function trendChart(days, visits, views) {
-  const W = 760, H = 180, P = 26, n = days.length, bw = (W - P * 2) / n;
-  const vmax = Math.max(1, ...days.map((d) => visits.get(d) || 0)), pmax = Math.max(1, ...days.map((d) => views.get(d) || 0));
-  const y = (v, m) => H - 22 - ((H - 40) * v) / m;
-  const every = n <= 14 ? 1 : n <= 31 ? 3 : 10;
-  const pts = days.map((d, i) => `${P + bw * i + bw / 2},${y(views.get(d) || 0, pmax)}`).join(' ');
-  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="날짜별 방문과 페이지 조회">
-    ${days.map((d, i) => { const v = visits.get(d) || 0, h = H - 22 - y(v, vmax);
-      return `<g><title>${d} · 방문 ${v} · 조회 ${views.get(d) || 0}</title><rect x="${P + bw * i + bw * 0.15}" y="${y(v, vmax)}" width="${bw * 0.7}" height="${Math.max(v ? 2 : 0, h)}" rx="3" class="col"/>
-        ${i % every === 0 || i === n - 1 ? `<text x="${P + bw * i + bw / 2}" y="${H - 6}" text-anchor="middle">${d.slice(5).replace('-', '.')}</text>` : ''}
-        ${n <= 14 && v ? `<text x="${P + bw * i + bw / 2}" y="${y(v, vmax) - 4}" text-anchor="middle" class="val">${v}</text>` : ''}</g>`; }).join('')}
-    <polyline points="${pts}" class="line"/>
-  </svg>
-  <div class="legend"><span><i class="sw col"></i>방문 (세션)</span><span><i class="sw line"></i>페이지 조회 (높이는 따로 맞춤)</span></div>`;
-}
 
-function hourChart(hours) {
-  const max = Math.max(1, ...hours.values());
-  return `<div class="hours">${Array.from({ length: 24 }, (_, h) => { const k = String(h).padStart(2, '0'), n = hours.get(k) || 0;
-    return `<div title="${h}시 ${n}회"><i style="height:${n ? Math.max(4, Math.round((n / max) * 100)) : 0}%"></i><span>${h % 6 ? '' : h + '시'}</span></div>`; }).join('')}</div>`;
-}
 
 export async function alltestsDashboard(range) {
   const today = kst(), since = kst(new Date(Date.now() - (range - 1) * 864e5)), prevSince = kst(new Date(Date.now() - (2 * range - 1) * 864e5));
@@ -144,7 +98,7 @@ export async function alltestsDashboard(range) {
     V ? `이 기간 사람 방문 <b>${num(V)}</b>회, 하루 평균 <b>${(V / range).toFixed(1)}</b>회예요.` : '이 기간에는 사람 방문 기록이 없어요.',
     topSrc && `가장 많이 들어온 곳은 <b>${esc(nameOf(topSrc[0]))}</b> (${pct(topSrc[1], V)})이고, 검색 유입은 ${pct(search, V)}예요.`,
     topLand && `가장 많이 처음 들어온 페이지는 <b>${esc(labelOf(topLand[0]))}</b> (${num(topLand[1])}회)예요.`,
-    busiest && range > 1 && `방문이 가장 많았던 날은 <b>${+busiest[0].slice(5, 7)}월 ${+busiest[0].slice(8)}일</b> (${num(busiest[1])}회)이에요.`,
+    busiest && range > 1 && `방문이 가장 많았던 날은 <b>${dayLabel(busiest[0])}</b> (${num(busiest[1])}회)이에요.`,
     topExam && (exSt.get(topExam) ? `가장 많이 푼 시험은 <b>${EXAMS[topExam]}</b> (풀이 시작 ${num(exSt.get(topExam))}회)예요.` : `가장 많이 본 시험은 <b>${EXAMS[topExam]}</b> (조회 ${num(exPV.get(topExam))}회)예요.`),
     devs.length && `기기는 ${devs.map(([d, n]) => `${DEV[d] || '알 수 없음'} ${pct(n, nv)}`).join(' · ')}예요.`,
     robots && `검색 로봇으로 보이는 방문 <b>${num(robots)}</b>회는 뺐어요.`,

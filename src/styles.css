@@ -967,3 +967,7 @@ h1 .aib{font-size:12px;padding:4px 7px;margin-left:10px;font-family:var(--f-body
 .fstep i{display:block;height:18px;border-radius:5px;background:var(--grad)}.fstep b{text-align:right}
 @media (max-width:600px){.fstep{grid-template-columns:110px 1fr 44px}.fstep>.hint{grid-column:1/-1;margin-top:-4px}.atdash .vrow{grid-template-columns:minmax(0,55%) 1fr auto}}
 .atdash .hours span{white-space:nowrap;overflow:visible}
+.trend .grid{stroke:var(--line);stroke-dasharray:3 4}.trend .ax{font-size:10.5px;fill:var(--muted);font-family:var(--f-mono)}
+.trend .ax.v{fill:var(--gem)}.trend .ax.p{fill:var(--slop)}.trend .ax.t{font-family:inherit;font-weight:700}
+.trend .hit{fill:transparent}.trend g:hover .hit{fill:var(--sunk)}.trend .dot{fill:var(--slop);stroke:var(--surface);stroke-width:1.5}
+.atdash .legend b{color:var(--ink);font-weight:700;margin-right:2px}

@@ -51,6 +51,7 @@ export function createDemoApi() {
   api.trackReferral = () => {};
   api.referralStats = async () => [];
   api.viewStatsSince = async () => [];
+  api.postTitles = async () => ({});
   api.blogStats = async () => [];
   api.siteStats = async () => [];
   api.siteEvents = async () => [];

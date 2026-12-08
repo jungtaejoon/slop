@@ -266,6 +266,7 @@ export function createSupabaseApi(url, key) {
   api.blogStats = async (since) => check(await sb.from('blog_traffic').select('day,path,source,views,visits').gte('day', since).order('day').limit(20000));
   api.siteEvents = async (site, since) => check(await sb.from('site_events').select('day,name,exam,detail,device,n').eq('site', site).gte('day', since).limit(20000));
   api.siteStats = async (site, since) => check(await sb.from('site_traffic').select('day,path,source,views,visits').eq('site', site).gte('day', since).order('day').limit(20000));
+  api.postTitles = async (ids) => (ids.length ? Object.fromEntries(check(await sb.from('posts').select('id,title').in('id', ids.slice(0, 200))).map((r) => [r.id, r.title])) : {});
   api.viewStatsSince = async (since) => check(await sb.from('page_views').select('day,path,views').gte('day', since).order('day').limit(20000));
   api.viewStats = async () => check(await sb.from('page_views').select('day,path,views')
     .gte('day', new Date(Date.now() - 13 * 864e5).toISOString().slice(0, 10)).order('day'));
