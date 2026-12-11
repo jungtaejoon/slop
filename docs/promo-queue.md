@@ -94,3 +94,15 @@ Posted 2026-12-02 (owner approved in chat, owner signed in and chose the board):
 - Board: 이벤트 > 홍보·광고 (https://okky.kr/events/promote). Not the 피드백 board, because the 11/10 Slop post was moved from there to 홍보·광고.
 - Link: https://jungtaejoon.github.io/blog/2026/11/10/claude-5-hour-limit-reset/?utm_source=okky → check `utm:okky` in blog_traffic. OKKY adds rel="noreferrer" to links, so the utm tag is the only way to see these visits.
 - Body: the OKKY draft in docs/inflow-reports/blog-2026-12-01.md (recommendation 3), unchanged.
+
+## 2026-12-11: Can you be random? / 랜덤하게 누를 수 있을까? (drafts, not posted)
+
+KO: https://slop.ai.kr/p/fd7010fc-5df9-4c07-9197-c8ea0405f1d5/ · EN: https://slop.ai.kr/p/f42ffacd-6d4b-4189-ba61-f2ad814406f2/
+
+**X (English)**
+
+> Can you press left/right 100 times at random? Before each press, a tiny predictor guesses your next button. Pure luck gives it 50%. Most "random" humans land above 60%. Try it, then vote gem or slop: https://slop.ai.kr/p/f42ffacd-6d4b-4189-ba61-f2ad814406f2/?utm_source=x
+
+**X / Threads (Korean, no emoji)**
+
+> 버튼 두 개를 100번, 최대한 무작위로 눌러 보세요. 누르기 전마다 컴퓨터가 다음 버튼을 몰래 찍어요. 운이면 50%인데, 사람은 무작위로 하려다 버릇이 생겨서 60%를 넘기기 쉬워요. 1분이면 끝나요. 몇 % 나왔는지, 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/fd7010fc-5df9-4c07-9197-c8ea0405f1d5/?utm_source=threads

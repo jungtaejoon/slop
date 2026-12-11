@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>랜덤하게 누를 수 있을까?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1{font-size:20px;margin:8px 0 4px}p{margin:4px 0;color:#94a3b8;font-size:14px;text-align:center;max-width:420px}
+.big{font-size:46px;font-weight:700;margin-top:10px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:12px;margin:14px 0;width:100%;max-width:420px}
+.row button{flex:1;height:110px;font-size:32px;border:0;border-radius:16px;background:#1e293b;color:#f8fafc;cursor:pointer}
+.row button:active{background:#334155}
+#strip{display:flex;gap:3px;height:14px;margin:6px 0;max-width:420px}
+#strip i{width:9px;height:14px;border-radius:3px}#strip i.h{background:#f87171}#strip i.m{background:#4ade80}
+#bar{width:100%;max-width:420px;height:8px;background:#1e293b;border-radius:4px;overflow:hidden}#fill{height:100%;width:0;background:#38bdf8}
+#v{min-height:42px;color:#e2e8f0;font-size:15px}
+.sm{background:none;border:1px solid #475569;color:#cbd5e1;border-radius:8px;padding:6px 14px;font-size:14px;cursor:pointer}
+</style></head><body>
+<h1>랜덤하게 누를 수 있을까?</h1><p>◀ 또는 ▶를 100번, 최대한 무작위로 눌러 보세요. 누르기 전에 컴퓨터가 몰래 어느 쪽일지 찍어요. 순전히 운이면 50%예요. (키보드 ← →)</p>
+<div class="big" id="acc">–</div><p>컴퓨터가 맞힌 비율</p>
+<div id="strip"></div>
+<div class="row"><button id="L" aria-label="left">◀</button><button id="R" aria-label="right">▶</button></div>
+<div id="bar"><div id="fill"></div></div><p id="cnt"></p><p id="v"></p>
+<button class="sm" id="re">처음부터</button>
+<script>
+const N=100,K=5,$=i=>document.getElementById(i);let h,tab,hit,n,pred;
+function guess(){for(let k=Math.min(K,h.length);k>0;k--){const c=tab[h.slice(-k).join("")];if(c&&c[0]!=c[1])return c[0]>c[1]?0:1}return Math.random()<.5?0:1}
+function learn(x){for(let k=1;k<=Math.min(K,h.length);k++){const s=h.slice(-k).join("");(tab[s]=tab[s]||[0,0])[x]++}}
+function show(){const r=n?Math.round(hit/n*100):0;$("acc").textContent=n?r+"%":"–";$("cnt").textContent=n+" / "+N+"번 · 빨강 = 컴퓨터가 맞힘";$("fill").style.width=n+"%";
+$("v").textContent=n>=N?(r<=60?"컴퓨터를 이겼어요: "+r+"%. 운으로 나오는 범위(40~60%) 안이라 패턴을 못 읽었어요.":r<=70?"조금 읽혔어요: "+r+"%. 60%를 넘으면 운이라고 보기 어려워요.":"많이 읽혔어요: "+r+"%. 무작위로 누른 것 안에 컴퓨터가 잡아낸 패턴이 있었어요."):n>0&&n<20?"계속 눌러 주세요. 아직 버릇을 배우는 중이에요.":""}
+function press(x){if(n>=N)return;const ok=pred===x;if(ok)hit++;n++;learn(x);h.push(x);const i=document.createElement("i");i.className=ok?"h":"m";const s=$("strip");s.appendChild(i);if(s.children.length>30)s.firstChild.remove();pred=guess();show()}
+function reset(){h=[];tab={};hit=0;n=0;$("strip").innerHTML="";pred=guess();show()}
+$("L").onclick=()=>press(0);$("R").onclick=()=>press(1);$("re").onclick=reset;
+addEventListener("keydown",e=>{if(e.repeat)return;if(e.key=="ArrowLeft")press(0);if(e.key=="ArrowRight")press(1)});
+reset();
+</script>
+</body></html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can you be random?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1{font-size:20px;margin:8px 0 4px}p{margin:4px 0;color:#94a3b8;font-size:14px;text-align:center;max-width:420px}
+.big{font-size:46px;font-weight:700;margin-top:10px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:12px;margin:14px 0;width:100%;max-width:420px}
+.row button{flex:1;height:110px;font-size:32px;border:0;border-radius:16px;background:#1e293b;color:#f8fafc;cursor:pointer}
+.row button:active{background:#334155}
+#strip{display:flex;gap:3px;height:14px;margin:6px 0;max-width:420px}
+#strip i{width:9px;height:14px;border-radius:3px}#strip i.h{background:#f87171}#strip i.m{background:#4ade80}
+#bar{width:100%;max-width:420px;height:8px;background:#1e293b;border-radius:4px;overflow:hidden}#fill{height:100%;width:0;background:#38bdf8}
+#v{min-height:42px;color:#e2e8f0;font-size:15px}
+.sm{background:none;border:1px solid #475569;color:#cbd5e1;border-radius:8px;padding:6px 14px;font-size:14px;cursor:pointer}
+</style></head><body>
+<h1>Can you be random?</h1><p>Press ◀ or ▶ 100 times, as randomly as you can. Before each press the computer secretly guesses which one you will pick. Pure luck would give it 50%. (Keys: ← →)</p>
+<div class="big" id="acc">–</div><p>computer guessed right</p>
+<div id="strip"></div>
+<div class="row"><button id="L" aria-label="left">◀</button><button id="R" aria-label="right">▶</button></div>
+<div id="bar"><div id="fill"></div></div><p id="cnt"></p><p id="v"></p>
+<button class="sm" id="re">Start over</button>
+<script>
+const N=100,K=5,$=i=>document.getElementById(i);let h,tab,hit,n,pred;
+function guess(){for(let k=Math.min(K,h.length);k>0;k--){const c=tab[h.slice(-k).join("")];if(c&&c[0]!=c[1])return c[0]>c[1]?0:1}return Math.random()<.5?0:1}
+function learn(x){for(let k=1;k<=Math.min(K,h.length);k++){const s=h.slice(-k).join("");(tab[s]=tab[s]||[0,0])[x]++}}
+function show(){const r=n?Math.round(hit/n*100):0;$("acc").textContent=n?r+"%":"–";$("cnt").textContent=n+" / "+N+" presses · red = it guessed right";$("fill").style.width=n+"%";
+$("v").textContent=n>=N?(r<=60?"You beat it: "+r+"%. That is inside the luck range (40–60%), so it could not read you.":r<=70?"Somewhat predictable: "+r+"%. Above 60% is hard to explain by luck.":"Very predictable: "+r+"%. Your random presses had patterns the computer picked up."):n>0&&n<20?"Keep going, it is still learning your habits.":""}
+function press(x){if(n>=N)return;const ok=pred===x;if(ok)hit++;n++;learn(x);h.push(x);const i=document.createElement("i");i.className=ok?"h":"m";const s=$("strip");s.appendChild(i);if(s.children.length>30)s.firstChild.remove();pred=guess();show()}
+function reset(){h=[];tab={};hit=0;n=0;$("strip").innerHTML="";pred=guess();show()}
+$("L").onclick=()=>press(0);$("R").onclick=()=>press(1);$("re").onclick=reset;
+addEventListener("keydown",e=>{if(e.repeat)return;if(e.key=="ArrowLeft")press(0);if(e.key=="ArrowRight")press(1)});
+reset();
+</script>
+</body></html>
