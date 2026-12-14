@@ -106,3 +106,15 @@ KO: https://slop.ai.kr/p/fd7010fc-5df9-4c07-9197-c8ea0405f1d5/ · EN: https://sl
 **X / Threads (Korean, no emoji)**
 
 > 버튼 두 개를 100번, 최대한 무작위로 눌러 보세요. 누르기 전마다 컴퓨터가 다음 버튼을 몰래 찍어요. 운이면 50%인데, 사람은 무작위로 하려다 버릇이 생겨서 60%를 넘기기 쉬워요. 1분이면 끝나요. 몇 % 나왔는지, 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/fd7010fc-5df9-4c07-9197-c8ea0405f1d5/?utm_source=threads
+
+## 2026-12-14: Error-message prompt for beginners / 에러 메시지 프롬프트 (drafts, not posted)
+
+KO: https://slop.ai.kr/p/fee3e191-bcf3-47cd-84a9-b652e83b382d/ · EN: https://slop.ai.kr/p/a5ace97c-2682-48b0-8c90-a06ed64123f2/
+
+**X (English)**
+
+> Paste an error into an AI and you get five fixes at once. This prompt forces one sentence of meaning, one likely cause and one thing to try first. Good for beginners, too slow for pros. Gem or slop? https://slop.ai.kr/p/a5ace97c-2682-48b0-8c90-a06ed64123f2/?utm_source=x
+
+**X / Threads (Korean, no emoji)**
+
+> 에러 메시지를 AI에 붙여 넣으면 해결책 다섯 개가 한꺼번에 나와서 더 헷갈릴 때가 있어요. 이 프롬프트는 답을 뜻 한 문장, 가장 흔한 원인 하나, 먼저 해 볼 것 하나로 고정해요. 초보자에게는 편하고 고수에게는 답답할 수 있어요. 써 보고 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/fee3e191-bcf3-47cd-84a9-b652e83b382d/?utm_source=threads
