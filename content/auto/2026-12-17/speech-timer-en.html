@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speech Script Timer</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:640px;padding:16px;font:16px/1.5 system-ui,sans-serif;background:#fbfaf7;color:#1f2933}
+h1{font-size:21px;margin:0 0 4px}p{margin:6px 0}.s{color:#52606d;font-size:14px}
+textarea{width:100%;height:190px;padding:10px;font:inherit;border:1px solid #7b8794;border-radius:8px;background:#fff;color:inherit;resize:vertical}
+.r{display:flex;gap:8px;margin:8px 0}.r label{flex:1;font-size:13px;color:#52606d;display:flex;flex-direction:column;justify-content:flex-end}
+input{width:100%;padding:8px;font:inherit;font-size:16px;border:1px solid #7b8794;border-radius:8px;background:#fff;color:#1f2933}
+button{width:100%;padding:12px;font:inherit;font-weight:600;border:0;border-radius:8px;background:#0b5c55;color:#fff;cursor:pointer}button.on{background:#a3290f}
+#read{font-size:19px;background:#fff;border-left:4px solid #a3290f;padding:10px 14px;margin:10px 0;white-space:pre-wrap}
+#tot{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;margin:10px 0 0}
+ol{list-style:none;padding:0}li{display:flex;gap:12px;padding:8px 0;border-top:1px solid #d9d4c7}li b{font-variant-numeric:tabular-nums;min-width:44px}li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li i{font-style:normal;color:#52606d;font-size:14px}
+</style></head><body>
+<h1>Speech Script Timer</h1><p class="s">Paste a script to get its total time and a start time for every paragraph. Read the first paragraph aloud to set your own pace.</p>
+<textarea id="t" aria-label="Script">Good morning. Today I want to show you the neighborhood map our club built over the last three months. I will cover why we made it, how we made it, and what we learned.
+
+It started with a small annoyance. The big map apps rarely show stairs or steep hills. If you push a stroller or use a wheelchair, that is the information you need most.
+
+So we walked the streets and wrote down every staircase and slope. If your own neighborhood has a missing path, I hope you will add just one after today. Thank you.</textarea>
+<div class="r"><label>Target (min)<input id="g" type="number" min="0.5" step="0.5" value="1"></label><label>Pace (words/min)<input id="w" type="number" min="30" value="140"></label><label>Pause between (sec)<input id="z" type="number" min="0" step="0.5" value="1"></label></div>
+<button id="b">Measure my pace on paragraph 1</button>
+<p id="m" class="s" role="status"></p><div id="read" hidden></div>
+<div id="tot"></div><p id="d"></p><ol id="l"></ol>
+<script>
+const $=i=>document.getElementById(i),MIN=20;let t0=0,c=0;
+const n=s=>(s.match(/[\p{L}\p{N}]+(?:['’.,-][\p{L}\p{N}]+)*/gu)||[]).length;
+const f=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const paras=()=>$("t").value.split(/\n+/).map(s=>s.trim()).filter(n);
+function calc(){const w=Math.max(30,+$("w").value||140),z=Math.max(0,+$("z").value||0),p=paras();let at=0;$("l").textContent="";
+if(!p.length){$("tot").textContent="0:00";$("d").textContent="Add a script first.";return}
+p.forEach((s,i)=>{if(i)at+=z;const k=n(s),sec=k/w*60,li=document.createElement("li");
+[["b",f(at)],["span",s],["i",k+" words"]].forEach(([e,x])=>{const q=document.createElement(e);q.textContent=x;li.append(q)});
+$("l").append(li);at+=sec});
+$("tot").textContent=f(at);const g=Math.max(0,+$("g").value||0)*60,d=at-g,u=Math.round(Math.abs(d)/60*w);
+$("d").textContent=!g?"":Math.abs(d)<=g*.05?"Right on target.":d>0?f(d)+" over target. Cut about "+u+" words.":f(-d)+" under target. Room for about "+u+" more words."}
+$("b").onclick=()=>{if(!t0){const p=paras()[0]||"";c=n(p);if(c<MIN){$("m").textContent="The first paragraph is too short to measure: "+c+" words, needs "+MIN+".";return}
+$("read").textContent=p;$("read").hidden=false;$("m").textContent="Read this aloud the way you would on stage, then press the button.";$("b").textContent="Done reading";$("b").className="on";$("t").disabled=true;t0=performance.now();return}
+const r=Math.round(c/((performance.now()-t0)/6e4));t0=0;$("read").hidden=true;$("t").disabled=false;$("b").className="";$("b").textContent="Measure my pace on paragraph 1";
+if(r>140*2.5){$("m").textContent="That was too quick to be a reading. Pace unchanged.";return}
+$("w").value=Math.max(30,r);$("m").textContent="Your pace: "+r+" words per minute";calc()};
+["t","g","w","z"].forEach(i=>$(i).oninput=calc);calc();
+</script>
+</body></html>

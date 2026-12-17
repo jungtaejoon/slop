@@ -118,3 +118,15 @@ KO: https://slop.ai.kr/p/fee3e191-bcf3-47cd-84a9-b652e83b382d/ · EN: https://sl
 **X / Threads (Korean, no emoji)**
 
 > 에러 메시지를 AI에 붙여 넣으면 해결책 다섯 개가 한꺼번에 나와서 더 헷갈릴 때가 있어요. 이 프롬프트는 답을 뜻 한 문장, 가장 흔한 원인 하나, 먼저 해 볼 것 하나로 고정해요. 초보자에게는 편하고 고수에게는 답답할 수 있어요. 써 보고 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/fee3e191-bcf3-47cd-84a9-b652e83b382d/?utm_source=threads
+
+## 2026-12-17: Speech script timer / 발표 대본 시간 계산기 (drafts, not posted)
+
+KO: https://slop.ai.kr/p/ebdbc220-dc4b-4ca6-b552-1226f1081daa/ · EN: https://slop.ai.kr/p/f454b005-bbf5-4e52-b853-cb73890a0eb3/
+
+**X (English)**
+
+> Will your talk fit in 5 minutes? Paste the script, read one paragraph aloud, and get a start time for every paragraph at your own pace. Weak with lots of numbers. Gem or slop? https://slop.ai.kr/p/f454b005-bbf5-4e52-b853-cb73890a0eb3/?utm_source=x
+
+**X / Threads (Korean, no emoji)**
+
+> 이 대본, 5분 안에 끝날까요? 대본을 붙여 넣고 첫 문단만 소리 내어 읽으면, 내 속도로 전체 시간과 문단마다 시작할 시각을 알려 줘요. 몇 글자를 줄여야 하는지도 나와요. 숫자나 영어가 많은 대본에는 약해요. 써 보고 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/ebdbc220-dc4b-4ca6-b552-1226f1081daa/?utm_source=threads
