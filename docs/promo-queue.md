@@ -130,3 +130,15 @@ KO: https://slop.ai.kr/p/ebdbc220-dc4b-4ca6-b552-1226f1081daa/ · EN: https://sl
 **X / Threads (Korean, no emoji)**
 
 > 이 대본, 5분 안에 끝날까요? 대본을 붙여 넣고 첫 문단만 소리 내어 읽으면, 내 속도로 전체 시간과 문단마다 시작할 시각을 알려 줘요. 몇 글자를 줄여야 하는지도 나와요. 숫자나 영어가 많은 대본에는 약해요. 써 보고 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/ebdbc220-dc4b-4ca6-b552-1226f1081daa/?utm_source=threads
+
+## 2026-12-24: srtfix.py subtitle sync / 자막 싱크 고치기 (drafts, not posted)
+
+KO: https://slop.ai.kr/p/660a583a-ec4d-4eb3-9bd8-46bffc039dc9/ · EN: https://slop.ai.kr/p/1d018406-8d46-4e91-82a4-fbab001fd47c/
+
+**X (English)**
+
+> Subtitles that start fine, then drift? Shifting won't fix that. Match one early line and one late line, and this small Python script re-times the rest. Only .srt, no audio detection. Gem or slop? https://slop.ai.kr/p/1d018406-8d46-4e91-82a4-fbab001fd47c/?utm_source=x
+
+**X / Threads (Korean, no emoji)**
+
+> 처음엔 맞다가 뒤로 갈수록 밀리는 자막, 몇 초 당기는 것만으로는 안 고쳐져요. 앞쪽 대사 하나와 뒤쪽 대사 하나의 시각만 알려 주면 나머지를 비율대로 맞춰 주는 파이썬 스크립트예요. 원본은 그대로 둬요. srt만 되고 smi는 안 돼요. 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/660a583a-ec4d-4eb3-9bd8-46bffc039dc9/?utm_source=threads
