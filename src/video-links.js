@@ -1,16 +1,6 @@
 import { ytId } from './text.js';
 
-// Only canonical clip IDs can refer to a site-owned Flow export. Never use
-// the supplied address as a media source or attempt to resolve it remotely.
-export function flowClipId(value) {
-  if (typeof value !== 'string' || !value.startsWith('https://')) return '';
-  try {
-    const url = new URL(value);
-    if (url.origin !== 'https://flow.google.com' || url.username || url.password) return '';
-    const match = url.pathname.match(/^\/shared\/video\/([\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})\/?$/i);
-    return match ? match[1].toLowerCase() : '';
-  } catch { return ''; }
-}
+export { flowClipId } from '../services/slop-flow-player/links.js';
 
 // A URL can identify the service but cannot tell us whether the clip is public.
 export function videoSource(value) {

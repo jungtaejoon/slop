@@ -94,6 +94,7 @@ export const LEGAL = {
   privacy: {
     en: {
       title: 'Privacy Policy',
+      effective: 'December 26, 2026',
       body: `
 <p>This policy explains what Slop collects, why, and what you can do about it. Slop is run by an individual, ${CONTACT.name}.</p>
 <h2>1. What we collect</h2>
@@ -112,6 +113,7 @@ export const LEGAL = {
 <ul>
 <li><b>Supabase</b> (database, login, image storage): servers in Tokyo, Japan.</li>
 <li><b>GitHub Pages</b> (hosting the site): United States.</li>
+<li><b>Vercel and Google</b> (public Flow video playback): when you start playback, Vercel checks the public post and clip IDs, and Google delivers the video to your browser. The providers receive your IP address and request information. Requests may be processed outside your country. The player does not send your Slop login to these services.</li>
 <li><b>jsDelivr</b> and <b>Google Fonts</b> (fonts): global content delivery networks.</li>
 </ul>
 <p>They process data only to provide their service.</p>
@@ -141,6 +143,7 @@ export const LEGAL = {
     },
     ko: {
       title: '개인정보 처리방침',
+      effective: '2026년 12월 26일',
       body: `
 <p>Slop(운영자: ${CONTACT.name})이 어떤 개인정보를 왜 처리하는지, 이용자가 무엇을 할 수 있는지 알려 드려요.</p>
 <h2>1. 처리하는 개인정보</h2>
@@ -159,6 +162,7 @@ export const LEGAL = {
 <ul>
 <li><b>Supabase</b>(데이터베이스, 로그인, 이미지 저장): 일본 도쿄의 서버. 이전 항목: 위 1번의 계정·이용 기록. 이전 시점과 방법: 이용할 때마다 네트워크로 전송. 보유 기간: 아래 5번과 같아요.</li>
 <li><b>GitHub Pages</b>(사이트 호스팅): 미국. 접속 시 IP 주소와 접속 기록.</li>
+<li><b>Vercel과 Google</b>(공개 Flow 영상 재생): 재생을 시작하면 Vercel에서 공개 글과 영상의 식별자를 확인하고, Google에서 브라우저로 영상을 전송해요. 두 서비스에 IP 주소와 요청 정보가 전달되고 해외에서 처리될 수 있어요. 플레이어는 Slop 로그인 정보를 보내지 않아요.</li>
 <li><b>jsDelivr, Google Fonts</b>(글꼴 제공): 전 세계 콘텐츠 전송망. 글꼴을 불러올 때 IP 주소.</li>
 </ul>
 <p>이 업체들은 서비스 제공 목적으로만 정보를 처리해요. 국외 이전을 원하지 않으면 계정을 만들지 않거나 삭제하면 돼요(이 경우 글쓰기 등 일부 기능을 쓸 수 없어요).</p>

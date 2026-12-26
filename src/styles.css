@@ -838,6 +838,11 @@ select.inline{border-radius:10px;border-color:var(--line);background-color:var(-
 .inline-start:hover i,.inline-start:focus-visible i{background:var(--gem)}
 .inline-start:focus-visible{outline-offset:-3px}
 .inline-start svg{width:26px;height:26px;margin-left:3px}
+.inline-start.no-poster{align-content:center;gap:12px;background:radial-gradient(ellipse at 22% 10%,#235c52,transparent 66%),linear-gradient(125deg,#0e2426,#12202e 70%,#353151)}
+.inline-start.no-poster b{font-size:14px;color:#fff}
+.inline-start.no-poster i{position:static;transform:none}
+.inline-loading{position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0 / .65);font-size:14px;pointer-events:none}
+.inline-error a{color:inherit;font-size:13px;text-decoration:underline}
 .inline-error{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:12px;background:rgb(0 0 0 / .82);text-align:center}
 .ytbox{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:16/9;margin-bottom:10px}
 .ytbox img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92;transition:opacity .15s}

@@ -1,7 +1,7 @@
 import { api, S, $, app, KINDS, TOOLS, MAX_CODE, MAX_BODY, sandboxFrame, canWrite, isMod, remember, commBySlug, toast, errMsg, go, currentHash, icon, KIND_ICON, KIND_ORDER } from '../core.js';
 import { esc, md, safeUrl, domain, ytId } from '../text.js';
 import { receiveVideo, sharedVideoUrl, takeVideo, videoSource } from '../video-links.js';
-import { hostedVideo } from '../inline-video.js';
+import { hostedVideo, supportsFlow } from '../inline-video.js';
 import { tt } from '../i18n.js';
 
 // what the composer says and asks for, by kind of post
@@ -92,7 +92,7 @@ export async function renderCompose(v) {
           <p id="flowExample">${esc(tt(FLOW_EXAMPLE))}</p>
           <button type="button" class="btn sm" id="copyExample">${icon('copy')}<span>예시 복사</span></button>
           <ul><li>입력 소재를 숨기려면 Flow에서 ‘입력 포함’을 꺼 주세요.</li>
-            <li>글 안에서 재생하려면 Flow에서 더보기 → YouTube에 게시 후 공개 또는 일부 공개 주소를 복사하세요.</li></ul>
+            <li>공개 동영상의 공유 링크를 붙여 넣고 영상 게시를 누르세요. 제목과 스크린샷은 선택 사항이에요.</li></ul>
           <a class="hint" href="https://support.google.com/flow/answer/16935308" target="_blank" rel="noopener noreferrer">Google Flow 공유 도움말</a>
         </details>
       </div></section>
@@ -170,7 +170,7 @@ function bind(v, f) {
   // live checklist: what is still missing before this can go up
   const mainDone = () => (st.kind === 'link' ? !!safeUrl(url.value.trim()) && (!st.video || !!st.source && st.source !== 'editor') : st.kind === 'image' ? st.images.length > 0 : st.kind === 'text' ? !!body.value.trim() : !!code.value.trim());
   const check = () => {
-    const items = [[mainDone(), K[st.kind].main], [!!title.value.trim(), '제목'], [!!$('#fCat').value, '커뮤니티'], [!!$('#fTool').value.trim(), '만든 도구', 1], [!!$('#fPrompt').value.trim(), '사용한 프롬프트', 1]];
+    const items = [[mainDone(), K[st.kind].main], [!!title.value.trim(), '제목', st.flowTitle], [!!$('#fCat').value, '커뮤니티'], [!!$('#fTool').value.trim(), '만든 도구', 1], [!!$('#fPrompt').value.trim(), '사용한 프롬프트', 1]];
     $('#todo').innerHTML = items.map(([ok, l, opt]) => `<li class="${ok ? 'done' : ''}">${icon(ok ? 'check' : 'x')}<span>${l}</span>${opt ? '<span class="opt">선택</span>' : ''}</li>`).join('');
     $('#titleCnt').textContent = title.value.length > 80 ? `${title.value.length} / 120` : '';
     $('#bodyCnt').textContent = body.value.length ? `${body.value.length.toLocaleString()}자` : '';
@@ -209,13 +209,16 @@ function bind(v, f) {
   const linkPrev = () => {
     const u = url.value.trim(), el = $('#linkPrev');
     st.source = st.video && videoSource(u);
+    st.flowTitle = v.mode === 'new' && st.video && supportsFlow(u);
+    if (st.video && v.mode === 'new') title.placeholder = st.flowTitle ? '비워 두면 ‘Google Flow 영상’으로 게시돼요' : '예: 달빛 아래 종이배';
     if (st.autoFlow && st.source !== 'flow') { tool.value = ''; st.autoFlow = false; }
     if (v.mode === 'new' && st.source === 'flow' && !tool.value.trim()) { tool.value = 'Google Flow'; st.autoFlow = true; }
     if (st.kind !== 'link' || !u) { el.innerHTML = ''; return; }
     if (!safeUrl(u) || (st.video && !st.source)) { el.innerHTML = '<p class="hint warn">http:// 또는 https://로 시작하는 주소를 넣어 주세요.</p>'; return; }
     if (st.source === 'editor') { el.innerHTML = `<p class="hint warn">${FLOW_EDITOR}</p>`; return; }
     const yt = ytId(u);
-    const tip = hostedVideo(u) ? 'Slop에 등록된 영상이에요. 글에서 바로 재생돼요.'
+    const tip = supportsFlow(u) ? '공개 영상이면 게시 후 Slop에서 바로 재생돼요. 파일을 올릴 필요가 없어요.'
+      : hostedVideo(u) ? 'Slop에 등록된 영상이에요. 글에서 바로 재생돼요.'
       : yt ? '외부 재생이 허용된 YouTube 영상은 글에서 바로 재생돼요.'
       : st.source === 'flow' ? 'Flow에서 새 탭으로 열려요. 게시 전에 공유 주소를 확인하세요.' : '글에서 이 주소로 가는 카드가 보여요.';
     const preview = `${yt ? `<img class="lc-thumb" src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" referrerpolicy="no-referrer">` : `<span class="lc-ic">${icon('link')}</span>`}<span class="lc-t"><span class="d">${esc(domain(u))}</span><span>${esc(u)}</span></span>`;
@@ -365,6 +368,7 @@ async function submit(v) {
   const st = $('#subStatus'), btn = $('#submitBtn'), f = readForm();
   if (btn.disabled) return;
   const state = S.c, video = f.kind === 'link' && state.byId(f.communityId)?.slug === 'video';
+  if (v.mode === 'new' && video && !f.title && supportsFlow(f.url)) f.title = tt('Google Flow 영상');
   const bad = (f.kind === 'link' && (!safeUrl(f.url) || (video && !videoSource(f.url)))) ? ['#fUrl', 'http:// 또는 https://로 시작하는 링크 주소를 넣어 주세요.']
     : video && videoSource(f.url) === 'editor' ? ['#fUrl', FLOW_EDITOR]
     : f.kind === 'image' && !f.images.length ? ['#drop', '이미지를 한 장 이상 올려 주세요.'] : (f.kind === 'html' || f.kind === 'code') && !f.code.trim() ? ['#fCode', '코드를 넣어 주세요.']

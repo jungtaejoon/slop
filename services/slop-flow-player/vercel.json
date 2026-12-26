@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/play.js": {
+      "maxDuration": 30,
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
+    }
+  }
+}

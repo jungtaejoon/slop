@@ -222,7 +222,7 @@ export async function renderInbox() {
 export function renderLegal(doc) {
   const L = lang === 'ko' ? 'ko' : 'en', d = LEGAL[doc]?.[L], other = doc === 'terms' ? 'privacy' : 'terms';
   if (!d) { replaceTo('/'); return; }
-  app.innerHTML = `<article class="legal" data-ugc lang="${L}"><h1>${d.title}</h1><p class="muted">${L === 'ko' ? '시행일' : 'Effective'}: ${EFFECTIVE[L]}</p>${d.body}
+  app.innerHTML = `<article class="legal" data-ugc lang="${L}"><h1>${d.title}</h1><p class="muted">${L === 'ko' ? '시행일' : 'Effective'}: ${d.effective || EFFECTIVE[L]}</p>${d.body}
     <p class="muted" style="margin-top:28px"><a href="#/${other}">${LEGAL[other][L].title} →</a></p></article>`;
   document.title = `${d.title} · Slop`;
 }

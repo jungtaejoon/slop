@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { mediaExpiry, isUUID } from '../services/slop-flow-player/links.js';
 
 globalThis.document = { baseURI: 'https://example.test/' };
 const { videoSource, sharedVideoUrl, receiveVideo, takeVideo, flowClipId } = await import('../src/video-links.js');
@@ -14,6 +15,16 @@ const id = '11111111-2222-4333-a444-555555555555';
 const clip = 'https://flow.google.com/shared/video/' + id;
 assert.equal(flowClipId(clip), id);
 assert.equal(flowClipId(clip + '/?share=1#t=3'), id);
+assert.equal(flowClipId('https://labs.google/fx/ko/tools/flow/shared/video/' + id), id);
+assert.equal(isUUID(id + '/other'), false);
+assert.equal(isUUID([id]), false);
+const media = 'https://flow-content.google/video/' + id + '?Expires=2000000000';
+assert.equal(mediaExpiry(media), 2000000000000);
+for (const value of [clip, 'javascript:alert(1)', media.replace('https:', 'http:'),
+  media.replace('google/', 'google.example.com/'), media.replace('video/', 'link/'),
+  media.replace('2000000000', 'NaN'), media.replace('flow-content', 'x@flow-content')]) {
+  assert.equal(mediaExpiry(value), 0);
+}
 for (const value of [null, youtube, editor, flow, clip + '/more', clip.replace('https:', 'http:'),
   clip.replace('.com/', '.com.example.test/'), clip.replace('flow.google.com', 'user@flow.google.com'),
   clip.replace('video', 'image'), external + '?source=' + clip]) {

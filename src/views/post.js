@@ -80,7 +80,7 @@ function drawArticle() {
   const latest = d.versions.length ? d.versions[d.versions.length - 1].n : p.version, old = v.n !== latest, prev = d.versions.find((x) => x.n === v.n - 1);
   const mine = api.me && p.authorId === api.me.id, canMod = isCommunityMod(p.communityId);
   const freshPath = d.justPublished && p.kind === 'link' && p.community?.slug === 'video' ? `#/p/${encodeURIComponent(p.id)}` : '';
-  const player = p.kind === 'link' ? inlineVideo(v.url, v.images, v.title || p.title) : '';
+  const player = p.kind === 'link' ? inlineVideo(v.url, v.images, v.title || p.title, old ? null : p.id) : '';
   let main = player;
   if (!player && p.kind === 'link' && safeUrl(v.url)) {
     const yt = ytId(v.url);

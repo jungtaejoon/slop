@@ -71,7 +71,7 @@ function drawCards(from) {
 
 function card(p, i) {
   const grad = gradFor(p.community?.slug || p.id);
-  const video = p.kind === 'link' && inlineVideo(p.url, p.images, p.title);
+  const video = p.kind === 'link' && inlineVideo(p.url, p.images, p.title, p.id);
   let media;
   if (video) media = `<div class="sw-media">${video}</div>`;
   else if (p.kind === 'html') media = `<div class="sw-media sw-app" style="--cv:${grad}"><div class="sw-ph">${icon('play')}</div></div>

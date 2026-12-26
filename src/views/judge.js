@@ -36,7 +36,7 @@ function draw() {
   let preview = '';
   if (p.kind === 'html') preview = '<div class="runner judge-run" id="jRun"><div class="ph muted" style="display:grid;place-items:center;height:100%">불러오는 중…</div></div>';
   else if (p.kind === 'image' && safeImgs(p.images).length) preview = `<div class="gallery${safeImgs(p.images).length === 1 ? ' one' : ''}">${safeImgs(p.images).slice(0, 4).map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>`;
-  else if (p.kind === 'link' && safeUrl(p.url)) preview = inlineVideo(p.url, p.images, p.title) || `<a class="linkcard" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><span class="d">${esc(domain(p.url))} ↗</span><span>${esc(p.url)}</span></a>`;
+  else if (p.kind === 'link' && safeUrl(p.url)) preview = inlineVideo(p.url, p.images, p.title, p.id) || `<a class="linkcard" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><span class="d">${esc(domain(p.url))} ↗</span><span>${esc(p.url)}</span></a>`;
   else if (p.kind === 'code' && p.codeHead) preview = `<pre class="code">${esc(p.codeHead)}</pre>`;
   app.innerHTML = `<div class="judge">
     <div class="row judge-top"><div><h1 style="font-size:24px">판정하기</h1><p class="muted" style="margin:2px 0 0">하나씩 보고 바로 판정해요. 오늘 <b class="mono">${n}</b>개 · 남은 글 <b class="mono">${J.queue.length - J.i}</b>개</p>${st.known ? `<p class="muted jstat">다른 사람과 같은 판정 ${st.agree}번 · 다른 판정 ${st.known - st.agree}번</p>` : ''}</div><span class="sp"></span>

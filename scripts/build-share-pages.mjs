@@ -137,10 +137,10 @@ for (const c of comms) {
 
 // ---------------------------------------------------------------- terms and privacy (English copy; the app shows the visitor's language)
 for (const doc of ['terms', 'privacy']) {
-  const d = LEGAL[doc].en;
+  const d = LEGAL[doc].en, effective = d.effective || EFFECTIVE.en;
   mkdirSync(`${OUT}/${doc}`, { recursive: true });
-  writeFileSync(`${OUT}/${doc}/index.html`, appPage({ lang: 'en', title: d.title, desc: `${d.title} of Slop, effective ${EFFECTIVE.en}.`, image: OG, url: `${SITE}${doc}/`, type: 'website',
-    content: `<article class="legal" data-ugc lang="en"><h1>${d.title}</h1><p class="muted">Effective: ${EFFECTIVE.en}</p>${d.body}</article>` }));
+  writeFileSync(`${OUT}/${doc}/index.html`, appPage({ lang: 'en', title: d.title, desc: `${d.title} of Slop, effective ${effective}.`, image: OG, url: `${SITE}${doc}/`, type: 'website',
+    content: `<article class="legal" data-ugc lang="en"><h1>${d.title}</h1><p class="muted">Effective: ${effective}</p>${d.body}</article>` }));
 }
 
 // ---------------------------------------------------------------- collection pages for searchers ("AI-made games to try", "rate AI apps")
