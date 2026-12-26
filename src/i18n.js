@@ -17,6 +17,8 @@ export function setLang(l) { try { localStorage.setItem(KEY, l); } catch { /* */
 /* exact text-node translations (Korean → English) */
 const D = {
   // Google Flow and shared video links
+  'Slop에 등록된 영상이에요. 글에서 바로 재생돼요.': 'This clip is hosted on Slop and plays directly in the post.',
+  '영상을 불러오지 못했어요.': 'Could not load the video.', '다시 시도': 'Try again',
   'Flow 영상 공유하기': 'Share a Flow video', '영상 공유하기': 'Share a video', '영상 준비': 'Prepare your video',
   '스크린샷 추가 (선택)': 'Add screenshot (optional)',
   '형식 변경': 'Change format', '영상 주소와 제목': 'Video link and title', '영상 게시': 'Post video',

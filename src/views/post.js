@@ -2,6 +2,7 @@ import { api, S, $, app, KINDS, FLAIRS, voteBox, verdictInner, who, avatarHtml, 
 import { esc, md, safeUrl, safeImgs, domain, ago, diffHtml, ytId, readMins } from '../text.js';
 import { tt } from '../i18n.js';
 import { videoSource } from '../video-links.js';
+import { inlineVideo } from '../inline-video.js';
 
 export function closePost() { S.d?.unsub?.(); S.d = null; }
 
@@ -79,14 +80,15 @@ function drawArticle() {
   const latest = d.versions.length ? d.versions[d.versions.length - 1].n : p.version, old = v.n !== latest, prev = d.versions.find((x) => x.n === v.n - 1);
   const mine = api.me && p.authorId === api.me.id, canMod = isCommunityMod(p.communityId);
   const freshPath = d.justPublished && p.kind === 'link' && p.community?.slug === 'video' ? `#/p/${encodeURIComponent(p.id)}` : '';
-  let main = '';
-  if (p.kind === 'link' && safeUrl(v.url)) {
+  const player = p.kind === 'link' ? inlineVideo(v.url, v.images, v.title || p.title) : '';
+  let main = player;
+  if (!player && p.kind === 'link' && safeUrl(v.url)) {
     const yt = ytId(v.url);
     if (yt) main += `<button type="button" class="ytbox" data-yt="${yt}" aria-label="영상 재생"><img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="" referrerpolicy="no-referrer"><i>${icon('play')}</i></button>`;
     const label = p.community?.slug === 'video' && videoSource(v.url) === 'flow' ? tt('Flow에서 영상 보기') : domain(v.url);
     main += `<a class="linkcard" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><span class="lc-ic">${icon('ext')}</span><span class="lc-t"><span class="d">${esc(label)}</span><span>${esc(v.url)}</span></span></a><p class="trustnote">${icon('ext')}<span>Slop 밖의 사이트예요. 새 탭에서 열려요.</span></p>`;
   }
-  const imgs = safeImgs(v.images);
+  const imgs = safeImgs(v.images).slice(player ? 1 : 0); // the first screenshot is already the poster
   if ((p.kind === 'image' || p.kind === 'link') && imgs.length) main += `<div class="gallery${imgs.length === 1 ? ' one' : imgs.length === 2 ? ' two' : ''}">${imgs.map((u, i) => `<a href="${esc(u)}" data-lb="${i}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join('')}</div>${imgs.length > 1 ? `<p class="trustnote"><span>이미지 ${imgs.length}장 · 눌러서 크게 보기</span></p>` : ''}`;
   if (p.kind === 'html' || p.kind === 'code') {
     const tabs = p.kind === 'html' ? [['run', '실행'], ['code', '코드']] : [['code', '코드']]; if (prev) tabs.push(['diff', `v${prev.n} 대비 변경점`]);

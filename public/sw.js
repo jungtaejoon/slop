@@ -26,7 +26,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(receiveVideoLink(req));
     return;
   }
-  if (req.method !== 'GET') return;
+  // Native media players need the server's partial (206) responses for seeking.
+  if (req.method !== 'GET' || req.destination === 'video' || req.headers.has('range')) return;
   if (url.pathname.startsWith(`${BASE}assets/`)) e.respondWith(cacheFirst(req));
   else if (req.mode === 'navigate') e.respondWith(networkFirst(req, SHELL, true));
   else if (/\.(png|svg|webmanifest)$/.test(url.pathname)) e.respondWith(networkFirst(req, STATIC, false));

@@ -2,6 +2,7 @@ import { api, S, $, app, KINDS, voteBox, who, sandboxFrame, savePrefs, loadMyVot
 import { md } from '../text.js';
 import { t as tr, tt } from '../i18n.js';
 import { esc, safeUrl, safeImgs, domain, ago, ytId } from '../text.js';
+import { inlineVideo } from '../inline-video.js';
 
 const PAGE = 30;
 let feedToken = 0;
@@ -141,6 +142,8 @@ function previewHtml(p) {
   if (p.kind === 'image' && safeImgs(p.images).length) return `<a class="prev" href="#/p/${p.id}"><img src="${esc(safeImgs(p.images)[0])}" alt="" loading="lazy"></a>`;
   if (p.kind === 'html') return `<a class="prev frame" href="#/p/${p.id}" data-frame="${p.id}"><span class="ph">미리보기 준비 중…</span><span class="playhint">${icon('play')}<span>눌러서 실행</span></span></a>`;
   if (p.kind === 'link' && safeUrl(p.url)) {
+    const player = inlineVideo(p.url, p.images, p.title);
+    if (player) return player;
     const yt = ytId(p.url), d = domain(p.url), shot = !yt && safeImgs(p.images)[0];
     return `${shot ? `<a class="prev" href="#/p/${p.id}"><img src="${esc(shot)}" alt="" loading="lazy"></a>` : ''}<a class="prev linkp${yt ? ' yt' : ''}" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${yt ? `<span class="ytthumb"><img src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><i>${icon('play')}</i></span>` : `<span class="fav" aria-hidden="true">${esc(d.slice(0, 1).toUpperCase())}</span>`}
       <span class="lmeta"><span class="d">${esc(d)}</span><span class="u">${esc(p.url.replace(/^https?:\/\/(www\.)?/, ''))}</span></span><span class="go">${icon('ext')}</span></a>`;

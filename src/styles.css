@@ -509,9 +509,9 @@ footer{background:transparent}
 body.sw-mode{overflow:hidden}
 body.sw-mode header.top,body.sw-mode footer,body.sw-mode #banNote,body.sw-mode #modeBar{display:none}
 body.sw-mode #app{max-width:none;padding:0;margin:0}
-.sw{position:fixed;inset:0;z-index:20;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;background:#050606;scrollbar-width:none}
-.sw::-webkit-scrollbar{display:none}
-.sw.locked{overflow:hidden}
+.sw-feed{position:fixed;inset:0;z-index:20;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;background:#050606;scrollbar-width:none}
+.sw-feed::-webkit-scrollbar{display:none}
+.sw-feed.locked{overflow:hidden}
 .sw-card{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center}
 .sw-frame{position:relative;height:100%;width:100%;max-width:min(100vw,calc(100dvh * .6));background:#0d100f;color:#f4f6f3}
 .sw-load{display:grid;place-items:center;height:100%;color:#a9b0a7}
@@ -519,6 +519,20 @@ body.sw-mode #app{max-width:none;padding:0;margin:0}
 .sw-top > *{pointer-events:auto}
 .sw-icon{width:40px;height:40px;border-radius:50%;border:0;background:rgb(0 0 0 / .45);color:#fff;font-size:20px;cursor:pointer}
 .sw-media{position:absolute;inset:0;overflow:hidden}
+/* Reserve room for the caption and votes so neither covers native playback controls. */
+.sw-frame.sw-video{display:grid;grid-template-columns:minmax(0,1fr) 66px;grid-template-rows:minmax(0,1fr) auto;max-width:min(100vw,calc(60dvh + 66px));padding-top:calc(56px + env(safe-area-inset-top,0px))}
+.sw-video .sw-media{position:relative;grid-area:1/1}
+.sw-video .sw-media .inline-video{width:100%;height:100%;max-width:none;margin:0}
+.sw-video .sw-rail{position:static;grid-area:1/2;align-self:center}
+.sw-video .sw-cap{position:static;grid-area:2/1/3/-1;padding-top:12px;background:none}
+.sw-video .sw-meta{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+@media (max-height:540px){
+  .sw-frame.sw-video{max-width:none;grid-template-columns:minmax(0,1fr) 62px minmax(142px,30%);grid-template-rows:minmax(0,1fr);padding:calc(48px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}
+  .sw-video .sw-cap{grid-area:1/3;align-self:center;padding:8px}
+  .sw-video .sw-meta,.sw-video .sw-hint{display:none}
+  .sw-video .sw-rail{gap:2px;max-height:100%;overflow-y:auto}
+  .sw-video .sw-b{padding:2px 0}
+}
 .sw-app{background:var(--cv)}
 .sw-app iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .sw-ph{position:absolute;inset:0;display:grid;place-items:center;color:#fff;opacity:.9}.sw-ph svg{width:56px;height:56px}
@@ -814,6 +828,14 @@ select.inline{border-radius:10px;border-color:var(--line);background-color:var(-
 .linkcard .lc-t{display:flex;flex-direction:column;min-width:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .linkcard .d{font-family:var(--f-body);font-weight:700;font-size:15px;color:var(--ink)}
 .linkcard .lc-thumb{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none}
+.inline-video{position:relative;isolation:isolate;overflow:hidden;align-self:center;width:100%;aspect-ratio:16/9;margin:12px auto;background:#111;border-radius:14px;color:#fff}
+.inline-video.portrait{max-width:min(390px,38.25dvh);aspect-ratio:9/16}
+.post .inline-video.portrait,.judge-card .inline-video.portrait{max-width:min(320px,32dvh)}
+.inline-video video{display:block;width:100%;height:100%;object-fit:contain}
+.inline-start{position:absolute;inset:0;display:grid;place-items:center;margin:auto;width:62px;height:62px;background:rgb(0 0 0 / .64);border:1px solid rgb(255 255 255 / .6);border-radius:50%;color:white;cursor:pointer}
+.inline-start:hover,.inline-start:focus-visible{background:var(--gem)}
+.inline-start svg{width:26px;height:26px;margin-left:3px}
+.inline-error{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:12px;background:rgb(0 0 0 / .82);text-align:center}
 .ytbox{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:16/9;margin-bottom:10px}
 .ytbox img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92;transition:opacity .15s}
 .ytbox:hover img{opacity:1}

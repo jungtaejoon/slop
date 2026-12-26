@@ -8,12 +8,14 @@
 // app; apps scrolled away are removed, which also stops their sound and CPU use.
 import { api, S, $, app, KINDS, icon, gradFor, sandboxFrame, loadMyVotes, remember, voteBox, countView, go, toast, seenPosts, REC_SEED, REC_REASONS } from '../core.js';
 import { esc, md, safeImgs, safeUrl, domain, ago } from '../text.js';
+import { inlineVideo } from '../inline-video.js';
 import { getCode, primeCodes } from './feed.js';
 
 const PAGE = 20;
 let io = null, dwell = null;
 
 export function closeShorts() {
+  $('#sw')?.querySelectorAll('video').forEach((v) => v.pause());
   document.body.classList.remove('sw-mode');
   io?.disconnect(); io = null; clearTimeout(dwell);
   document.removeEventListener('keydown', onKey);
@@ -27,7 +29,7 @@ export async function renderShorts(v) {
   if (sh.clang !== S.prefs.clang) Object.assign(sh, { queue: [], i: 0, offset: 0, done: false, clang: S.prefs.clang, seen: null });
   sh.seen ??= seenPosts(); // a snapshot, so pages don't reshuffle while you swipe
   app.innerHTML = `<div class="sw-top"><button class="sw-icon" id="swBack" aria-label="나가기" title="나가기">←</button><b>넘겨보기</b></div>
-    <div class="sw" id="sw" role="feed" aria-label="넘겨보기" aria-busy="true"><div class="sw-card"><div class="sw-frame"><div class="sw-load">불러오는 중…</div></div></div></div>`;
+    <div class="sw-feed" id="sw" role="feed" aria-label="넘겨보기" aria-busy="true"><div class="sw-card"><div class="sw-frame"><div class="sw-load">불러오는 중…</div></div></div></div>`;
   $('#swBack').onclick = () => go(S.lastHash && !S.lastHash.startsWith('#/shorts') ? S.lastHash.slice(1) : '/');
   try {
     if (v.id && !sh.queue.some((p) => p.id === v.id)) {
@@ -69,8 +71,10 @@ function drawCards(from) {
 
 function card(p, i) {
   const grad = gradFor(p.community?.slug || p.id);
+  const video = p.kind === 'link' && inlineVideo(p.url, p.images, p.title);
   let media;
-  if (p.kind === 'html') media = `<div class="sw-media sw-app" style="--cv:${grad}"><div class="sw-ph">${icon('play')}</div></div>
+  if (video) media = `<div class="sw-media">${video}</div>`;
+  else if (p.kind === 'html') media = `<div class="sw-media sw-app" style="--cv:${grad}"><div class="sw-ph">${icon('play')}</div></div>
       <div class="sw-shield" data-play="${i}" role="button" aria-label="플레이하기"></div><div class="sw-play" aria-hidden="true">${icon('play')}<span>탭해서 플레이</span></div>
       <button class="sw-done" data-stop="${i}">✕ 그만하기</button>`;
   else if (p.kind === 'image' && safeImgs(p.images).length) {
@@ -81,7 +85,7 @@ function card(p, i) {
     media = `<div class="sw-media sw-text${p.kind === 'code' ? ' code' : ''}" style="--cv:${grad}">${p.kind === 'link' && safeUrl(p.url) ? `<a class="sw-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${icon('link')}<span>${esc(domain(p.url))} ↗</span></a>` : ''}
       <div class="q" data-ugc>${esc((body || p.title).slice(0, 700))}</div></div>`;
   }
-  return `<article class="sw-card k-${esc(p.kind)}" data-i="${i}" data-id="${p.id}" aria-label="${esc(p.title)}"><div class="sw-frame">
+  return `<article class="sw-card k-${esc(p.kind)}" data-i="${i}" data-id="${p.id}" aria-label="${esc(p.title)}"><div class="sw-frame${video ? ' sw-video' : ''}">
     ${media}
     ${i === 0 && !hintSeen() ? '<div class="sw-hint" aria-hidden="true">↑ 위로 넘기면 다음 글</div>' : ''}
     <div class="sw-cap"><div class="sw-meta">${p.community ? `<a class="sw-chip" href="#/c/${esc(p.community.slug)}">${esc(p.community.name)}</a>` : ''}<span class="sw-chip ghost">${esc(KINDS[p.kind]?.[0] || '')}</span>${p.tool ? `<span class="sw-chip ghost" data-ugc>${esc(p.tool)}</span>` : ''}<span class="sw-ago">${ago(p.createdAt)}</span>${p.recReason && REC_REASONS[p.recReason] && p.recReason !== 'explore' ? `<span class="sw-why">${REC_REASONS[p.recReason]}</span>` : ''}</div>
@@ -97,6 +101,7 @@ function card(p, i) {
 function setActive(i) {
   const sh = S.shorts, sw = $('#sw'); if (!sw || S.view.name !== 'shorts') return;
   if (sh.i === i && sw.children[i]?.querySelector('.sw-app iframe')) return; // already set up
+  if (sh.i !== i) sw.children[sh.i]?.querySelector('video')?.pause();
   sh.i = i;
   // the card on screen and the next one keep a live app (the next one starts early, so
   // swiping to it is instant); every other app is removed to stop its sound and CPU use
@@ -138,6 +143,8 @@ function stopPlay(c, quiet) {
 // scrolls by itself and swiping waits until it is closed.
 async function openSheet(c) {
   if (c.querySelector('.sw-sheet')) return;
+  const video = c.querySelector('video');
+  video?.pause();
   const id = c.dataset.id, p = S.cache.get(id) || {};
   c.querySelector('.sw-frame').insertAdjacentHTML('beforeend', `<div class="sw-sheet" role="dialog" aria-label="전체 읽기"><div class="sw-sheet-h"><b data-ugc>${esc(p.title || '')}</b><button class="sw-sheet-x" data-unread="1">✕ 닫기</button></div><div class="sw-sheet-b"><p class="muted">불러오는 중…</p></div></div>`);
   c.classList.add('reading'); $('#sw').classList.add('locked');
@@ -146,7 +153,7 @@ async function openSheet(c) {
     const full = await api.getPost(id), code = full?.kind === 'code' ? await getCode(id) : '';
     if (!c.querySelector('.sw-sheet')) return;
     if (!full) { box.innerHTML = '<p class="muted">글을 불러오지 못했어요.</p>'; return; }
-    box.innerHTML = `${full.kind === 'link' && safeUrl(full.url) ? `<a class="linkcard" href="${esc(full.url)}" target="_blank" rel="noopener noreferrer"><span class="d">${esc(domain(full.url))} ↗</span><span>${esc(full.url)}</span></a>` : ''}
+    box.innerHTML = `${!video && full.kind === 'link' && safeUrl(full.url) ? `<a class="linkcard" href="${esc(full.url)}" target="_blank" rel="noopener noreferrer"><span class="d">${esc(domain(full.url))} ↗</span><span>${esc(full.url)}</span></a>` : ''}
       ${full.body ? `<div class="md" data-ugc>${md(full.body)}</div>` : ''}
       ${code ? `<pre class="code" data-ugc>${esc(code)}</pre>` : ''}
       ${full.prompt ? `<h3>사용한 프롬프트</h3><pre class="code" data-ugc>${esc(full.prompt)}</pre>` : ''}
@@ -173,6 +180,7 @@ function onKey(e) {
   const sw = $('#sw'); if (!sw) return; const c = sw.children[S.shorts.i];
   if (c?.classList.contains('playing')) { if (e.key === 'Escape') stopPlay(c); return; }
   if (c?.classList.contains('reading')) { if (e.key === 'Escape') closeSheet(c); return; }
+  if (c?.contains(document.activeElement) && document.activeElement.closest('.inline-video')) return;
   const step = { ArrowDown: 1, PageDown: 1, j: 1, ArrowUp: -1, PageUp: -1, k: -1 }[e.key];
   if (step) { e.preventDefault(); sw.children[Math.max(0, Math.min(sw.children.length - 1, S.shorts.i + step))]?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if ((e.key === 'Enter' || e.key === ' ') && c?.classList.contains('k-html')) { e.preventDefault(); startPlay(c); }

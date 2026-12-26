@@ -4,12 +4,21 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 globalThis.document = { baseURI: 'https://example.test/' };
-const { videoSource, sharedVideoUrl, receiveVideo, takeVideo } = await import('../src/video-links.js');
+const { videoSource, sharedVideoUrl, receiveVideo, takeVideo, flowClipId } = await import('../src/video-links.js');
 const youtube = 'https://youtube.com/shorts/TestVideo01?si=abc&ref=2#t=1';
 const flow = 'https://flow.google.com/share/example?name=hello%20world';
 const text = '달빛 아래 종이배 🌙\n' + flow;
 const editor = 'https://labs.google/fx/ko/tools/flow/project/123';
 const external = 'https://example.test/clip';
+const id = '11111111-2222-4333-a444-555555555555';
+const clip = 'https://flow.google.com/shared/video/' + id;
+assert.equal(flowClipId(clip), id);
+assert.equal(flowClipId(clip + '/?share=1#t=3'), id);
+for (const value of [null, youtube, editor, flow, clip + '/more', clip.replace('https:', 'http:'),
+  clip.replace('.com/', '.com.example.test/'), clip.replace('flow.google.com', 'user@flow.google.com'),
+  clip.replace('video', 'image'), external + '?source=' + clip]) {
+  assert.equal(flowClipId(value), '');
+}
 
 for (const [source, urls] of Object.entries({
   youtube: [youtube, 'https://www.youtube.com/watch?v=TestVideo01', 'https://m.youtube.com/watch?v=TestVideo01&t=3', 'https://youtu.be/TestVideo01?si=123'],
@@ -116,6 +125,10 @@ for (const path of ['/', '/slop/']) {
   const rejected = await handle(new Request(endpoint, { method, body: file }));
   assert.equal(rejected.headers.get('location'), scope + '#/submit/video');
   assert.equal(handle(new Request(endpoint)), undefined);
+  // Leave video range requests to the server, including after a PWA install.
+  const media = scope + 'assets/example.mp4';
+  assert.equal(handle(new Request(media, { headers: { Range: 'bytes=12000-' } })), undefined);
+  assert.equal(handle({ url: media, method: 'GET', destination: 'video' }), undefined);
   assert.equal(handle(new Request(endpoint + '-other', { method })), undefined);
   assert.equal(handle(new Request('https://other.test' + path + 'share-video', { method })), undefined);
   if (path !== '/') assert.equal(handle(new Request('https://example.test/share-video', { method })), undefined);

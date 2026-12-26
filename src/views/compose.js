@@ -1,6 +1,7 @@
 import { api, S, $, app, KINDS, TOOLS, MAX_CODE, MAX_BODY, sandboxFrame, canWrite, isMod, remember, commBySlug, toast, errMsg, go, currentHash, icon, KIND_ICON, KIND_ORDER } from '../core.js';
 import { esc, md, safeUrl, domain, ytId } from '../text.js';
 import { receiveVideo, sharedVideoUrl, takeVideo, videoSource } from '../video-links.js';
+import { hostedVideo } from '../inline-video.js';
 import { tt } from '../i18n.js';
 
 // what the composer says and asks for, by kind of post
@@ -214,7 +215,9 @@ function bind(v, f) {
     if (!safeUrl(u) || (st.video && !st.source)) { el.innerHTML = '<p class="hint warn">http:// 또는 https://로 시작하는 주소를 넣어 주세요.</p>'; return; }
     if (st.source === 'editor') { el.innerHTML = `<p class="hint warn">${FLOW_EDITOR}</p>`; return; }
     const yt = ytId(u);
-    const tip = yt ? '외부 재생이 허용된 YouTube 영상은 글에서 바로 재생돼요.' : st.source === 'flow' ? 'Flow에서 새 탭으로 열려요. 게시 전에 공유 주소를 확인하세요.' : '글에서 이 주소로 가는 카드가 보여요.';
+    const tip = hostedVideo(u) ? 'Slop에 등록된 영상이에요. 글에서 바로 재생돼요.'
+      : yt ? '외부 재생이 허용된 YouTube 영상은 글에서 바로 재생돼요.'
+      : st.source === 'flow' ? 'Flow에서 새 탭으로 열려요. 게시 전에 공유 주소를 확인하세요.' : '글에서 이 주소로 가는 카드가 보여요.';
     const preview = `${yt ? `<img class="lc-thumb" src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" referrerpolicy="no-referrer">` : `<span class="lc-ic">${icon('link')}</span>`}<span class="lc-t"><span class="d">${esc(domain(u))}</span><span>${esc(u)}</span></span>`;
     el.innerHTML = (st.video ? `<a class="linkcard" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${preview}${icon('ext')}</a>` : `<div class="linkcard static">${preview}</div>`) + `<p class="hint">${tip}</p>`;
   };

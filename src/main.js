@@ -14,6 +14,9 @@ import { renderDirectory, renderCommunityForm } from './views/communities.js';
 import { renderJudge } from './views/judge.js';
 import { renderShorts, closeShorts } from './views/shorts.js';
 import { receiveVideo } from './video-links.js';
+import { bindVideoPlayers } from './inline-video.js';
+
+bindVideoPlayers(app);
 
 /* ---------- router
    #/ (home: followed)  #/popular  #/gems  #/saved  #/c/<slug>  #/c/<slug>/settings  #/communities  #/communities/new
