@@ -1,5 +1,7 @@
 import { api, S, $, app, KINDS, TOOLS, MAX_CODE, MAX_BODY, sandboxFrame, canWrite, isMod, remember, commBySlug, toast, errMsg, go, currentHash, icon, KIND_ICON, KIND_ORDER } from '../core.js';
 import { esc, md, safeUrl, domain, ytId } from '../text.js';
+import { receiveVideo, sharedVideoUrl, takeVideo, videoSource } from '../video-links.js';
+import { tt } from '../i18n.js';
 
 // what the composer says and asks for, by kind of post
 const K = {
@@ -19,11 +21,15 @@ const LANG_BY_EXT = { py: 'python', js: 'javascript', mjs: 'javascript', ts: 'ty
 const guessLang = (c) => (/^#!.*python|^\s*(def |import \w+$|from \w+ import )/m.test(c) ? 'python' : /^#!.*\b(ba)?sh\b/.test(c) ? 'bash' : /<\?php/.test(c) ? 'php' : /^\s*(SELECT|INSERT|CREATE TABLE)\b/im.test(c) ? 'sql' : /^\s*(const|let|var|function|import .+ from|export )\b/m.test(c) ? 'javascript' : '');
 
 const DRAFT = 'slop-draft-v2';
-export function closeCompose() { S.c = null; }
+const FLOW_EXAMPLE = '세로 화면, 8초. 달빛이 비치는 강 위로 작은 종이배가 다리 아래를 지나간다. 카메라는 수면 가까이에서 배를 따라간다. 잔잔한 물소리만 들린다.';
+const FLOW_EDITOR = '편집 화면 주소예요. Flow에서 영상의 더보기 → 공유 → 링크 복사를 선택해 주세요.';
+export function closeCompose() { flushDraft(); S.c = null; }
 
 export async function renderCompose(v) {
-  if (S.c?.hash === location.hash) return;
+  if (S.c?.hash === location.hash && !v.incoming && S.c.user === api.me?.id) return;
   const st = S.c = { hash: location.hash, mode: v.mode, id: v.id, images: [], kindTouched: v.mode !== 'new' };
+  st.user = api.me?.id;
+  st.draftKey = v.slug === 'video' ? 'slop-video-draft-v1:' + st.user : DRAFT;
   if (!canWrite()) {
     app.innerHTML = `<a class="crumb" href="#/">← 게시판으로</a><div class="banner">${api.me ? '작성이 제한된 계정이에요.' : '글을 쓰려면 먼저 로그인해 주세요. <a class="btn sm pri" href="#/login">로그인</a>'}</div>`;
     if (!api.me) try { sessionStorage.setItem('slop-after-login', currentHash()); } catch { /* */ }
@@ -34,7 +40,24 @@ export async function renderCompose(v) {
   if (!all.length) all = [...S.comms.values()];
   const fromSlug = v.slug ? (commBySlug(v.slug) || all.find((c) => c.slug === v.slug)) : null;
   let f = { communityId: fromSlug?.id || S.lastCommunity || '', kind: null, title: '', body: '', url: '', code: '', codeLang: '', tool: '', prompt: '', tags: '', images: [] }, src = null, ver = null, open = [];
-  if (v.mode === 'new') { try { const dft = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (dft && (dft.title || dft.body || dft.code)) { Object.assign(f, dft); if (fromSlug) f.communityId = fromSlug.id; st.restored = true; } } catch { /* */ } }
+  if (v.mode === 'new') {
+    try {
+      const dft = JSON.parse(localStorage.getItem(st.draftKey) || 'null');
+      if (dft && (dft.title || dft.body || dft.code || dft.url || dft.prompt || dft.images?.length)) {
+        Object.assign(f, dft);
+        if (fromSlug) f.communityId = fromSlug.id;
+        st.restored = true;
+      }
+    } catch { /* storage may be disabled */ }
+    if (fromSlug?.slug === 'video') {
+      const incoming = takeVideo();
+      f.kind ??= 'link';
+      if (incoming && incoming !== f.url) {
+        if (st.restored) st.pendingLink = incoming;
+        else f.url = incoming;
+      }
+    }
+  }
   else {
     app.innerHTML = '<div class="skel" style="height:300px"></div>';
     try { [src, ver] = await Promise.all([api.getPost(v.id), api.getVersions(v.id)]); } catch { /* handled below */ }
@@ -57,12 +80,27 @@ export async function renderCompose(v) {
   const locked = v.mode !== 'new'; // a new version, a language edition or a remix keeps the original's kind
   app.innerHTML = `<a class="crumb" href="${v.mode === 'new' ? (fromSlug ? '#/c/' + esc(fromSlug.slug) : '#/') : '#/p/' + v.id}">← 돌아가기</a><div class="compose"><form class="form" id="cmp" novalidate>
     <h1>${head}</h1>${v.mode === 'translate' ? `<div class="banner" style="margin:0">원본 글과 같은 커뮤니티에 올라가고, 글 화면에서 언어를 골라 볼 수 있게 묶여요. 제목·본문·코드를 ${LN[v.lang]}로 바꿔 주세요.</div>` : ''}${st.restored ? '<div class="banner" style="margin:0">작성하던 초안을 불러왔어요. <button type="button" class="linkbtn" id="clearDraft">비우기</button></div>' : ''}
-    <section class="cstep"><h2><b>1</b><span>무엇을 올리나요?</span></h2>
-      <div class="kinds big" role="group" aria-label="종류">${KIND_ORDER.map((k) => `<button type="button" class="k-${k}" data-kind="${k}" aria-pressed="${f.kind === k}"${locked && f.kind !== k ? ' disabled' : ''}>${icon(KIND_ICON[k])}<b>${KINDS[k][0]}</b><small>${KINDS[k][1]}</small></button>`).join('')}</div>
-      <p class="khelp" id="kHelp"></p></section>
+    ${st.pendingLink ? `<div class="banner video-pending" id="pendingVideo"><b>공유받은 영상 링크가 있어요.</b><span data-ugc>${esc(st.pendingLink)}</span><div class="row"><button class="btn sm pri" type="button" id="useVideo">이 주소로 바꾸기</button><button class="btn sm" type="button" id="keepVideo">초안 유지</button></div></div>` : ''}
+    <section class="cstep"><h2><b>1</b><span id="kindLabel">무엇을 올리나요?</span><button class="linkbtn" type="button" id="moreKinds" hidden aria-expanded="false" aria-controls="kindOptions">형식 변경</button></h2>
+      <div class="kinds big" id="kindOptions" role="group" aria-label="종류">${KIND_ORDER.map((k) => `<button type="button" class="k-${k}" data-kind="${k}" aria-pressed="${f.kind === k}"${locked && f.kind !== k ? ' disabled' : ''}>${icon(KIND_ICON[k])}<b>${KINDS[k][0]}</b><small>${KINDS[k][1]}</small></button>`).join('')}</div>
+      <p class="khelp" id="kHelp"></p>
+      <div class="flow-guide" id="flowGuide" hidden>
+        <div class="flow-intro"><div><strong>Google Flow</strong><p>무료 크레딧으로 영상을 만든 뒤 더보기 → 공유 → 링크 복사를 선택하세요.</p></div>
+          <a class="btn gem" href="https://flow.google.com/" target="_blank" rel="noopener noreferrer"><span>Flow 열기</span>${icon('ext')}</a></div>
+        <details><summary>예시 프롬프트와 공유 방법</summary>
+          <p id="flowExample">${esc(tt(FLOW_EXAMPLE))}</p>
+          <button type="button" class="btn sm" id="copyExample">${icon('copy')}<span>예시 복사</span></button>
+          <ul><li>입력 소재를 숨기려면 Flow에서 ‘입력 포함’을 꺼 주세요.</li>
+            <li>글 안에서 재생하려면 Flow에서 더보기 → YouTube에 게시 후 공개 또는 일부 공개 주소를 복사하세요.</li></ul>
+          <a class="hint" href="https://support.google.com/flow/answer/16935308" target="_blank" rel="noopener noreferrer">Google Flow 공유 도움말</a>
+        </details>
+      </div></section>
     <section class="cstep"><h2><b>2</b><span id="mainLabel">내용</span></h2>
-      <div class="field" data-for="link"><label for="fUrl" class="sr">링크 주소</label><input type="url" id="fUrl" inputmode="url" value="${esc(f.url)}" placeholder="https://"><div id="linkPrev"></div></div>
-      <div class="field" data-for="image link"><span class="flabel" data-for="link">스크린샷 (선택)</span><div class="drop" id="drop" tabindex="0" role="button">${icon('upload')}<span id="dropText">${DROP_TEXT}</span></div><input type="file" id="fFile" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden><div class="upl" id="upl"></div></div>
+      <div class="field" data-for="link"><label for="fUrl" class="sr">링크 주소</label><div class="video-url"><input type="url" id="fUrl" inputmode="url" value="${esc(f.url)}" placeholder="https://" aria-describedby="linkPrev"><button type="button" class="btn" id="pasteVideo" hidden>붙여넣기</button></div>
+        <div id="linkPrev" aria-live="polite"></div>
+        <p class="hint video-public" hidden id="videoPublic">일부 공개 영상도 여기에 올리면 누구나 링크를 볼 수 있어요.</p></div>
+      <button class="btn sm" type="button" id="videoShot" hidden aria-controls="imageField">${icon('upload')}<span>스크린샷 추가 (선택)</span></button>
+      <div class="field" id="imageField" data-for="image link"><span class="flabel" data-for="link">스크린샷 (선택)</span><div class="drop" id="drop" tabindex="0" role="button">${icon('upload')}<span id="dropText">${DROP_TEXT}</span></div><input type="file" id="fFile" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden><div class="upl" id="upl"></div></div>
       <div class="field" data-for="html code"><label for="fCode" class="sr" id="codeLabel">코드</label>
         <div class="codebar"><button type="button" class="btn sm" id="loadFile">${icon('upload')}<span>파일에서 불러오기</span></button><input type="file" id="fCodeFile" hidden><input type="text" id="fLang" data-for="code" maxlength="20" value="${esc(f.codeLang)}" placeholder="언어 (예: python)" aria-label="언어"><span class="sp"></span><span class="hint mono" id="codeSize"></span></div>
         <textarea id="fCode" class="codeed" spellcheck="false">${esc(f.code)}</textarea>
@@ -92,6 +130,27 @@ export async function renderCompose(v) {
 function bind(v, f) {
   const st = S.c;
   const code = $('#fCode'), title = $('#fTitle'), body = $('#fBody');
+  const url = $('#fUrl'), tool = $('#fTool'), more = $('#moreKinds');
+  const shot = $('#videoShot'), imageField = $('#imageField');
+  shot.onclick = () => { shot.hidden = true; imageField.hidden = false; $('#drop').focus(); };
+  function syncVideo() {
+    st.video = st.kind === 'link' && st.byId($('#fCat').value)?.slug === 'video';
+    if (v.mode !== 'new') return;
+    if (st.video) $('#videoPublic').parentElement.after(title.parentElement);
+    else $('#fBody').parentElement.before(title.parentElement);
+    shot.hidden = !st.video || st.images.length > 0;
+    imageField.hidden = st.video ? !shot.hidden : !['link', 'image'].includes(st.kind);
+    $('#cmp h1').textContent = st.video ? '영상 공유하기' : '새 글';
+    $('#kindLabel').textContent = st.video ? '영상 준비' : '무엇을 올리나요?';
+    $('#mainLabel').textContent = st.video ? '영상 주소와 제목' : st.kind === 'text' ? '제목과 본문' : K[st.kind].main;
+    $('#submitBtn').textContent = st.video ? '영상 게시' : '올리기';
+    $('#kHelp').hidden = st.video;
+    $('#kindOptions').hidden = st.video && more.getAttribute('aria-expanded') !== 'true';
+    more.hidden = $('#flowGuide').hidden = $('#pasteVideo').hidden = $('#videoPublic').hidden = !st.video;
+    title.placeholder = st.video ? '예: 달빛 아래 종이배' : K[st.kind].title;
+    url.placeholder = st.video ? 'YouTube, Shorts 또는 Flow 공유 링크' : 'https://';
+  }
+  more.onclick = () => { more.setAttribute('aria-expanded', String($('#kindOptions').hidden)); syncVideo(); };
   const kindSet = (k) => {
     st.kind = k; const c = K[k];
     app.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === k)));
@@ -105,10 +164,10 @@ function bind(v, f) {
     $('#fCodeFile').accept = k === 'html' ? '.html,.htm,text/html' : '';
     if (k === 'image') $('#promptBox').open = true;
     if (k === 'html') schedulePv(0); else $('#pvWrap').hidden = true;
-    linkPrev(); check();
+    syncVideo(); linkPrev(); check();
   };
   // live checklist: what is still missing before this can go up
-  const mainDone = () => (st.kind === 'link' ? !!safeUrl($('#fUrl').value.trim()) : st.kind === 'image' ? st.images.length > 0 : st.kind === 'text' ? !!body.value.trim() : !!code.value.trim());
+  const mainDone = () => (st.kind === 'link' ? !!safeUrl(url.value.trim()) && (!st.video || !!st.source && st.source !== 'editor') : st.kind === 'image' ? st.images.length > 0 : st.kind === 'text' ? !!body.value.trim() : !!code.value.trim());
   const check = () => {
     const items = [[mainDone(), K[st.kind].main], [!!title.value.trim(), '제목'], [!!$('#fCat').value, '커뮤니티'], [!!$('#fTool').value.trim(), '만든 도구', 1], [!!$('#fPrompt').value.trim(), '사용한 프롬프트', 1]];
     $('#todo').innerHTML = items.map(([ok, l, opt]) => `<li class="${ok ? 'done' : ''}">${icon(ok ? 'check' : 'x')}<span>${l}</span>${opt ? '<span class="opt">선택</span>' : ''}</li>`).join('');
@@ -147,15 +206,68 @@ function bind(v, f) {
   cf.onchange = async () => { const file = cf.files[0]; cf.value = ''; if (!file) return; if (file.size > MAX_CODE) { toast('파일이 400KB를 넘어요'); return; } code.value = await file.text(); adoptCode(file.name); onCode(); };
   // link posts: show what the link will look like
   const linkPrev = () => {
-    const u = $('#fUrl').value.trim(), el = $('#linkPrev'); if (st.kind !== 'link' || !u) { el.innerHTML = ''; return; }
-    if (!safeUrl(u)) { el.innerHTML = '<p class="hint warn">http:// 또는 https://로 시작하는 주소를 넣어 주세요.</p>'; return; }
+    const u = url.value.trim(), el = $('#linkPrev');
+    st.source = st.video && videoSource(u);
+    if (st.autoFlow && st.source !== 'flow') { tool.value = ''; st.autoFlow = false; }
+    if (v.mode === 'new' && st.source === 'flow' && !tool.value.trim()) { tool.value = 'Google Flow'; st.autoFlow = true; }
+    if (st.kind !== 'link' || !u) { el.innerHTML = ''; return; }
+    if (!safeUrl(u) || (st.video && !st.source)) { el.innerHTML = '<p class="hint warn">http:// 또는 https://로 시작하는 주소를 넣어 주세요.</p>'; return; }
+    if (st.source === 'editor') { el.innerHTML = `<p class="hint warn">${FLOW_EDITOR}</p>`; return; }
     const yt = ytId(u);
-    el.innerHTML = `<div class="linkcard static">${yt ? `<img class="lc-thumb" src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" referrerpolicy="no-referrer">` : `<span class="lc-ic">${icon('link')}</span>`}<span class="lc-t"><span class="d">${esc(domain(u))}</span><span>${esc(u)}</span></span></div><p class="hint">${yt ? '유튜브 영상이에요. 글에서 바로 재생돼요.' : '글에서 이 주소로 가는 카드가 보여요.'}</p>`;
+    const tip = yt ? '외부 재생이 허용된 YouTube 영상은 글에서 바로 재생돼요.' : st.source === 'flow' ? 'Flow에서 새 탭으로 열려요. 게시 전에 공유 주소를 확인하세요.' : '글에서 이 주소로 가는 카드가 보여요.';
+    const preview = `${yt ? `<img class="lc-thumb" src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" referrerpolicy="no-referrer">` : `<span class="lc-ic">${icon('link')}</span>`}<span class="lc-t"><span class="d">${esc(domain(u))}</span><span>${esc(u)}</span></span>`;
+    el.innerHTML = (st.video ? `<a class="linkcard" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${preview}${icon('ext')}</a>` : `<div class="linkcard static">${preview}</div>`) + `<p class="hint">${tip}</p>`;
   };
-  $('#fUrl').addEventListener('input', () => { linkPrev(); check(); });
+  tool.oninput = () => { st.autoFlow = false; };
+  url.addEventListener('input', () => { linkPrev(); if (!$('#submitBtn').disabled) $('#subStatus').textContent = ''; });
+  const fillLink = (value) => {
+    url.value = value; url.dispatchEvent(new Event('input', { bubbles: true })); url.focus();
+  };
+  url.onpaste = (event) => {
+    if (!st.video) return;
+    const link = sharedVideoUrl(event.clipboardData?.getData('text/plain'));
+    if (link) { event.preventDefault(); fillLink(link); }
+  };
+  $('#pasteVideo').onclick = async () => {
+    const before = url.value;
+    try {
+      const text = (await navigator.clipboard.readText()).trim();
+      if (S.c !== st || !st.video || before !== url.value) return;
+      const value = sharedVideoUrl(text) || safeUrl(text);
+      if (value && videoSource(value)) { fillLink(value); return; }
+    } catch { /* clipboard unavailable or permission denied */ }
+    if (S.c === st) { url.focus(); url.select(); toast('영상 주소를 입력란에 직접 붙여 넣어 주세요.'); }
+  };
+  $('#copyExample').onclick = async () => {
+    const example = $('#flowExample');
+    try { await navigator.clipboard.writeText(example.textContent); toast('프롬프트를 복사했어요'); }
+    catch {
+      if (!example.isConnected) return;
+      const range = document.createRange(); range.selectNodeContents(example);
+      const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+      toast('예시를 선택했어요. 직접 복사해 주세요.');
+    }
+  };
   kindSet(f.kind); sz(); codeChecks();
   app.querySelectorAll('[data-kind]').forEach((b) => (b.onclick = () => { st.kindTouched = true; kindSet(b.dataset.kind); draft(); }));
-  $('#fCat').onchange = () => { S.lastCommunity = $('#fCat').value; const c = st.byId($('#fCat').value); if (!st.kindTouched && c) kindSet(c.defaultKind); check(); draft(); };
+  $('#fCat').onchange = () => {
+    S.lastCommunity = $('#fCat').value;
+    const c = st.byId(S.lastCommunity);
+    if (v.mode === 'new' && !v.slug && c?.slug === 'video' && (!st.kindTouched || st.kind === 'link')
+      && ![title, body, url, code, tool, $('#fPrompt'), $('#fTags')].some((el) => el.value) && !st.images.length) {
+      go('/submit/video'); return;
+    }
+    if (!st.kindTouched && c) kindSet(c.defaultKind); else { syncVideo(); linkPrev(); check(); }
+    draft();
+  };
+  if (st.pendingLink) {
+    $('#keepVideo').onclick = () => { $('#pendingVideo').remove(); st.pendingLink = ''; };
+    $('#useVideo').onclick = () => {
+      $('#pendingVideo').remove();
+      $('#fCat').value = commBySlug('video').id;
+      kindSet('link'); fillLink(st.pendingLink); st.pendingLink = '';
+    };
+  }
   const mdT = $('#mdToggle'), mdP = $('#mdPrev');
   mdT.onclick = () => { mdP.hidden = !mdP.hidden; mdT.textContent = mdP.hidden ? '미리보기' : '미리보기 닫기'; mdP.innerHTML = md(body.value) || '<span class="muted">내용이 없어요</span>'; };
   body.oninput = () => { if (!mdP.hidden) mdP.innerHTML = md(body.value); check(); draft(); };
@@ -168,10 +280,16 @@ function bind(v, f) {
     body.focus(); body.dispatchEvent(new Event('input'));
   }));
   ['fTitle', 'fTool', 'fTags', 'fPrompt', 'fUrl', 'fLang'].forEach((id) => $('#' + id).addEventListener('input', () => { check(); draft(); }));
-  const cd = $('#clearDraft'); if (cd) cd.onclick = () => { try { localStorage.removeItem(DRAFT); } catch { /* */ } S.c = null; renderCompose(v); };
+  const cd = $('#clearDraft'); if (cd) cd.onclick = () => {
+    clearTimeout(draftT);
+    try { localStorage.removeItem(st.draftKey); } catch { /* */ }
+    if (st.pendingLink) receiveVideo(st.pendingLink);
+    S.c = null; renderCompose(v);
+  };
 
   const upl = $('#upl'), drop = $('#drop'), fi = $('#fFile');
   const drawUpl = () => {
+    if (st.video && st.images.length) { shot.hidden = true; imageField.hidden = false; }
     upl.innerHTML = st.images.map((u, i) => `<div><img src="${esc(u)}" alt="">${i ? `<button type="button" class="mv" data-first="${i}" title="대표로">대표로</button>` : '<span class="cover-tag">대표</span>'}<button type="button" class="rm" data-rm="${i}" aria-label="이미지 빼기">✕</button></div>`).join('');
     upl.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { st.images.splice(+b.dataset.rm, 1); drawUpl(); st.check(); draft(); }));
     upl.querySelectorAll('[data-first]').forEach((b) => (b.onclick = () => { st.images.unshift(st.images.splice(+b.dataset.first, 1)[0]); drawUpl(); draft(); }));
@@ -191,6 +309,7 @@ function bind(v, f) {
   drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); };
   $('#cmp').addEventListener('paste', (e) => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length && (st.kind === 'image' || st.kind === 'link')) { e.preventDefault(); addFiles(fs); } });
   drawUpl();
+  if (st.video && f.url && !st.restored) draft();
   const ai = $('#aiGo'); if (ai) ai.onclick = () => suggest(ai);
   $('#cmp').onsubmit = (e) => { e.preventDefault(); submit(v); };
 }
@@ -203,9 +322,24 @@ function readForm() {
     tags: [...new Set($('#fTags').value.split(',').map((t) => t.trim().toLowerCase().replace(/^#/, '')).filter(Boolean))].slice(0, 5).map((t) => t.slice(0, 24)) };
 }
 let draftT;
+function flushDraft() {
+  clearTimeout(draftT);
+  if (S.c?.saveDraft) S.c.saveDraft();
+}
 function draft() {
-  if (S.c?.mode !== 'new') return; clearTimeout(draftT);
-  draftT = setTimeout(() => { try { const f = readForm(); f.code = $('#fCode').value; f.url = $('#fUrl').value; localStorage.setItem(DRAFT, JSON.stringify({ ...f, images: S.c.images.filter((u) => !u.startsWith('data:')), tags: f.tags.join(', ') })); } catch { /* storage full */ } }, 500);
+  const st = S.c;
+  if (st?.mode !== 'new') return; clearTimeout(draftT);
+  const save = () => {
+    if (S.c !== st) return;
+    st.saveDraft = null;
+    try {
+      const f = readForm(); f.code = $('#fCode').value; f.url = $('#fUrl').value;
+      if (st.autoFlow) f.tool = ''; // infer the tool again when restoring
+      localStorage.setItem(st.draftKey, JSON.stringify({ ...f, images: st.images.filter((u) => !u.startsWith('data:')), tags: f.tags.join(', ') }));
+    } catch { /* storage full */ }
+  };
+  if (st.video) save();
+  else { st.saveDraft = save; draftT = setTimeout(save, 500); }
 }
 
 async function suggest(btn) {
@@ -226,12 +360,18 @@ async function suggest(btn) {
 
 async function submit(v) {
   const st = $('#subStatus'), btn = $('#submitBtn'), f = readForm();
-  const bad = (f.kind === 'link' && !safeUrl(f.url)) ? ['#fUrl', 'http:// 또는 https://로 시작하는 링크 주소를 넣어 주세요.']
+  if (btn.disabled) return;
+  const state = S.c, video = f.kind === 'link' && state.byId(f.communityId)?.slug === 'video';
+  const bad = (f.kind === 'link' && (!safeUrl(f.url) || (video && !videoSource(f.url)))) ? ['#fUrl', 'http:// 또는 https://로 시작하는 링크 주소를 넣어 주세요.']
+    : video && videoSource(f.url) === 'editor' ? ['#fUrl', FLOW_EDITOR]
     : f.kind === 'image' && !f.images.length ? ['#drop', '이미지를 한 장 이상 올려 주세요.'] : (f.kind === 'html' || f.kind === 'code') && !f.code.trim() ? ['#fCode', '코드를 넣어 주세요.']
     : new Blob([f.code]).size > MAX_CODE ? ['#fCode', '코드가 400KB를 넘어요.'] : f.kind === 'text' && !f.body ? ['#fBody', '본문을 적어 주세요.']
     : !f.title ? ['#fTitle', '제목을 적어 주세요.'] : !f.communityId ? ['#fCat', '올릴 커뮤니티를 골라 주세요.'] : null;
   if (bad) { st.textContent = bad[1]; const el = $(bad[0]); el.setAttribute('aria-invalid', 'true'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); return; }
   btn.disabled = true; st.textContent = '올리는 중…';
+  flushDraft();
+  let submittedDraft;
+  if (v.mode === 'new') try { submittedDraft = localStorage.getItem(state.draftKey); } catch { /* no local draft */ }
   try {
     if (v.mode === 'edit') {
       const resolved = [...app.querySelectorAll('[data-addr]:checked')].map((b) => b.dataset.addr);
@@ -240,7 +380,11 @@ async function submit(v) {
     }
     const tr = v.mode === 'translate' ? { translationOf: v.id, lang: v.lang, note: v.lang === 'en' ? 'Language edition added' : '언어판 추가' } : {};
     const id = await api.createPost({ ...f, ...tr, remixOf: v.mode === 'remix' ? S.c.src.id : null, remixOfVersion: v.mode === 'remix' ? S.c.ver.n : null });
-    if (v.mode === 'new') try { localStorage.removeItem(DRAFT); } catch { /* */ }
+    if (submittedDraft) try {
+      if (localStorage.getItem(state.draftKey) === submittedDraft) localStorage.removeItem(state.draftKey);
+    } catch { /* storage unavailable */ }
+    if (S.c !== state) { toast('올렸어요'); return; }
+    if (video && v.mode === 'new') S.justPublishedVideoId = id;
     if (tr.translationOf) S.cache.delete(v.id);
     S.c = null; toast(tr.translationOf ? '언어판을 올렸어요' : '올렸어요'); go('/p/' + id);
   } catch (e) { console.error(e); btn.disabled = false; st.textContent = v.mode === 'translate' && e?.code === '23505' ? '이 언어판은 이미 있어요.' : errMsg(e, '올리지 못했어요. 다시 시도해 주세요.'); }

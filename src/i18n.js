@@ -16,6 +16,28 @@ export function setLang(l) { try { localStorage.setItem(KEY, l); } catch { /* */
 
 /* exact text-node translations (Korean → English) */
 const D = {
+  // Google Flow and shared video links
+  'Flow 영상 공유하기': 'Share a Flow video', '영상 공유하기': 'Share a video', '영상 준비': 'Prepare your video',
+  '스크린샷 추가 (선택)': 'Add screenshot (optional)',
+  '형식 변경': 'Change format', '영상 주소와 제목': 'Video link and title', '영상 게시': 'Post video',
+  '무료 크레딧으로 영상을 만든 뒤 더보기 → 공유 → 링크 복사를 선택하세요.': 'Create a video with free credits, then choose More → Share → Copy link.',
+  'Flow 열기': 'Open Flow', '예시 프롬프트와 공유 방법': 'Sample prompt and sharing instructions',
+  '세로 화면, 8초. 달빛이 비치는 강 위로 작은 종이배가 다리 아래를 지나간다. 카메라는 수면 가까이에서 배를 따라간다. 잔잔한 물소리만 들린다.': 'Vertical video, 8 seconds. A little paper boat floats under a bridge on a moonlit river. The camera follows it just above the water. Only the soft sound of water is audible.',
+  '예시 복사': 'Copy example', '예시를 선택했어요. 직접 복사해 주세요.': 'Example selected. Copy it manually.',
+  '글 안에서 재생하려면 Flow에서 더보기 → YouTube에 게시 후 공개 또는 일부 공개 주소를 복사하세요.': 'For playback in Slop, choose More → Publish to YouTube in Flow, then copy the public or unlisted video link.',
+  'Flow에서 영상 보기': 'Watch on Flow',
+  '입력 소재를 숨기려면 Flow에서 ‘입력 포함’을 꺼 주세요.': 'Turn off “Include inputs” in Flow to keep your source material private.',
+  'Google Flow 공유 도움말': 'Google Flow sharing help', '붙여넣기': 'Paste',
+  '일부 공개 영상도 여기에 올리면 누구나 링크를 볼 수 있어요.': 'Anyone can see a link posted here, even for an unlisted video.',
+  'Flow 공유 링크나 YouTube 영상 주소를 붙여 넣어 주세요.': 'Paste a Flow sharing link or a YouTube video URL.',
+  '영상 주소를 입력란에 직접 붙여 넣어 주세요.': 'Paste the video link directly into the field.',
+  '편집 화면 주소예요. Flow에서 영상의 더보기 → 공유 → 링크 복사를 선택해 주세요.': 'This is a workspace link. In Flow, select More → Share → Copy link on the video.',
+  'Flow에서 새 탭으로 열려요. 게시 전에 공유 주소를 확인하세요.': 'The video opens in Flow in a new tab. Check the sharing link before posting.',
+  'YouTube, Shorts 또는 Flow 공유 링크': 'YouTube, Shorts or Flow link', '예: 달빛 아래 종이배': 'e.g. Paper boat in the moonlight',
+  '공유받은 영상 링크가 있어요.': 'You shared a video link with Slop.', '이 주소로 바꾸기': 'Use this link', '초안 유지': 'Keep draft',
+  '링크 복사': 'Copy link', '주소를 선택했어요. 직접 복사해 주세요.': 'Link selected. Copy it manually.',
+  '이 링크로 글을 바로 열 수 있어요. 미리보기에는 Slop 기본 이미지가 표시돼요.': 'This link opens the post immediately. Link previews use the default Slop image.',
+  '데모 링크는 이 브라우저에서만 열려요.': 'Demo links only work in this browser.',
   // 2026-11-23: AI panel
   '깐깐한 리뷰어': 'Picky Reviewer', '겜돌이': 'Game Tester', '프롬프트 수집가': 'Prompt Collector', '디자인 눈': 'Design Eye', '처음 온 사람': 'First-Timer',
   '쓸모 사냥꾼': 'Use Hunter', '문장 다듬이': 'Line Editor', '접근성 지킴이': 'Accessibility Check', '리믹스 장인': 'Remixer', '회의론자': 'Skeptic',
@@ -41,7 +63,7 @@ const D = {
   '설명': 'Description', '소개': 'About it', '선택': 'optional', '대표': 'Cover', '대표로': 'Make cover', '올리기 전 확인': 'Before you post', '이렇게 올리면 좋아요': 'Tips for this kind of post',
   '파일이 400KB를 넘어요': 'The file is over 400 KB',
   'http:// 또는 https://로 시작하는 주소를 넣어 주세요.': 'Enter an address that starts with http:// or https://.',
-  '유튜브 영상이에요. 글에서 바로 재생돼요.': 'A YouTube video. It plays right in the post.', '글에서 이 주소로 가는 카드가 보여요.': 'The post will show a card that links to this address.',
+  '외부 재생이 허용된 YouTube 영상은 글에서 바로 재생돼요.': 'YouTube videos play in the post if embedding is enabled.', '글에서 이 주소로 가는 카드가 보여요.': 'The post will show a card that links to this address.',
   'HTML이 아닌 것 같아요. 코드만 공유하려면 "코드"를 골라 주세요.': 'This does not look like HTML. To share code only, pick "Code".',
   '외부 주소를 쓰는 코드가 있어요. 꼭 필요하지 않으면 빼 주세요. 데이터를 밖으로 보내는 실행물은 신고 대상이에요.': 'This code uses outside addresses. Remove them unless you need them. Apps that send data out get reported.',
   '실행 창은 격리돼 있어서 저장 기능(localStorage 등)이 막혀 있어요. 저장이 안 돼도 멈추지 않는지 미리 실행으로 확인해 주세요.': 'The run frame is isolated, so storage (localStorage and the like) is blocked. Check in the preview that the app keeps working without it.',

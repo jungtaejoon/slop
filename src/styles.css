@@ -858,6 +858,30 @@ details.prompt .btn{margin-top:8px}
 .kinds.big button[aria-pressed="true"]{border-color:var(--kc);box-shadow:inset 0 0 0 1px var(--kc);background:color-mix(in srgb,var(--kc) 8%,var(--surface))}
 .kinds.big button[disabled]{opacity:.38;cursor:not-allowed}
 .khelp{margin:0;font-size:13.5px;color:var(--muted)}
+#moreKinds{margin-left:auto}
+.flow-guide{border-radius:12px;border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.flow-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px;background:var(--gem-soft)}
+.flow-intro strong{font-size:18px;letter-spacing:-.025em}
+.flow-intro p{margin:2px 0 0;font-size:13px}
+.flow-guide details{padding:12px 16px;font-size:13px}
+.flow-guide summary{cursor:pointer;font-weight:650}
+.flow-guide ul{margin:12px 0 6px;padding-left:18px}
+.flow-guide li+li{margin-top:6px}
+.video-url{display:flex;gap:8px}
+.video-url input{min-width:0;flex:1}
+.video-public{margin:0}
+.video-pending{display:grid;gap:8px;margin:0;overflow-wrap:anywhere}
+#linkPrev:not(:empty){margin-top:6px}
+#linkPrev .hint{margin:6px 0}
+#linkPrev .linkcard > svg{width:16px;height:16px;flex:none;margin-left:auto;color:var(--muted)}
+#linkPrev .lc-t{flex:1}
+#linkPrev .lc-t span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#videoShot{align-self:flex-start}
+@media (max-width:540px){
+  .flow-intro .btn{width:100%;justify-content:center}
+  .video-url .btn{padding-inline:12px}
+  #linkPrev .lc-thumb{width:72px}
+}
 .codebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .codebar .sp{flex:1}
 .codebar #fLang{width:160px;padding:5px 10px;font-size:13px}

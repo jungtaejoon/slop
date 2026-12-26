@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "examples": "node scripts/build-examples.mjs",
     "check:sql": "node scripts/check-sql.mjs",
+    "check:video": "node scripts/check-share-target.mjs",
     "ios": "vite build && cap sync ios",
     "ios:assets": "node scripts/build-ios-assets.mjs"
   },

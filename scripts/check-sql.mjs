@@ -12,7 +12,13 @@ const fail = (m) => { failures++; console.log('  ✗ ' + m); };
 await db.exec(`
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create schema auth; create schema storage;
-  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}', is_anonymous boolean not null default false);
+  create table auth.users (
+    id uuid primary key, email text, raw_user_meta_data jsonb default '{}', is_anonymous boolean not null default false,
+    -- The AI panel migration also populates these Supabase Auth fields.
+    instance_id uuid, aud text, role text, email_confirmed_at timestamptz, raw_app_meta_data jsonb,
+    created_at timestamptz, updated_at timestamptz, banned_until timestamptz,
+    confirmation_token text, recovery_token text, email_change_token_new text, email_change text
+  );
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
@@ -27,7 +33,13 @@ await db.exec(`
 // post (old `cat` column) to prove the community migration carries data over.
 const dir = 'supabase/migrations', files = readdirSync(dir).sort();
 for (const [i, f] of files.entries()) {
-  await db.exec(readFileSync(`${dir}/${f}`, 'utf8')); ok(`migration ${f}`);
+  // PGlite has no pg_net. Keep the notification triggers but perform no HTTP requests.
+  const sql = readFileSync(`${dir}/${f}`, 'utf8').replace('create extension if not exists pg_net with schema extensions;', `
+    create schema net;
+    create function net.http_post(url text, body jsonb, headers jsonb, timeout_milliseconds integer)
+      returns bigint language sql as 'select 1::bigint';
+  `);
+  await db.exec(sql); ok(`migration ${f}`);
   if (i === 0) await db.exec(`insert into posts (id, cat, kind, title, is_example) values ('11111111-1111-1111-1111-111111111111', 'game', 'text', 'legacy', true);`);
 }
 await db.exec(`grant select, insert, update, delete on all tables in schema public to anon, authenticated;
@@ -53,7 +65,10 @@ async function as(uid, sql, params) {
                     : `set role anon; select set_config('request.jwt.claim.sub', '', false);`);
   try { return await db.query(sql, params); } finally { await db.exec('reset role;'); }
 }
-async function expectError(label, fn) { try { await fn(); fail(label + ' (was allowed)'); } catch { ok(label); } }
+async function expectError(label, fn, code) {
+  try { await fn(); fail(label + ' (was allowed)'); }
+  catch (e) { code && e.code !== code ? fail(`${label} (got ${e.code}: ${e.message})`) : ok(label); }
+}
 
 const pid = (await as(U.a, `select create_post($1) id`, [JSON.stringify({ community_id: CID.web, kind: 'text', title: '테스트 글', body: '본문', tags: ['a', 'b'] })])).rows[0].id;
 ok('member creates a post with v1');
@@ -167,6 +182,28 @@ await expectError('guest cannot follow', () => as(G, `insert into community_memb
 await expectError('guest cannot create a community', () => as(G, `select create_community($1)`, [JSON.stringify({ slug: 'guest-made', name: 'x' })]));
 await as(G, `update profiles set is_guest = false where id = $1`, [G]);
 (await db.query(`select is_guest from profiles where id = $1`, [G])).rows[0].is_guest ? ok("guest can't clear their own guest flag") : fail('guest flag cleared by client');
+
+// ---------------------------------------------------------------- video links
+for (const [source, url, tool] of [
+  ['Flow', 'https://flow.google.com/share/example?name=hello%20world', 'Google Flow'],
+  ['Shorts', 'https://youtube.com/shorts/TestVideo01?si=abc&ref=2#t=1', ''],
+]) {
+  const draft = { community_id: CID.video, kind: 'link', title: `${source} 영상`, body: '달빛 아래 종이배', url, tool, prompt: 'Moonlight' };
+  const publish = (uid) => as(uid, `select create_post($1) id`, [JSON.stringify(draft)]);
+  await expectError(`visitors cannot publish ${source} links`, () => publish(null), '42501');
+  await expectError(`guests cannot publish ${source} links`, () => publish(G), '42501');
+  const id = (await publish(U.b)).rows[0].id;
+  const row = (await as(null, `select community_slug, kind, title, excerpt, url, tool, version, author_id from post_feed where id = $1`, [id])).rows[0];
+  row?.community_slug === 'video' && row.kind === 'link' && row.title === draft.title && row.excerpt === draft.body &&
+    row.url === url && row.tool === tool && row.version === 1 && row.author_id === U.b
+    ? ok(`visitors see the member's ${source} link in c/video`) : fail(`${source} feed: ${JSON.stringify(row)}`);
+  const v1 = (await as(null, `select title, body, url, prompt, author_id from post_versions where post_id = $1 and n = 1`, [id])).rows[0];
+  v1?.url === url && v1.title === draft.title && v1.body === draft.body && v1.prompt === draft.prompt && v1.author_id === U.b
+    ? ok(`${source} v1 preserves the link and content`) : fail(`${source} v1: ${JSON.stringify(v1)}`);
+  await as(U.b, `delete from posts where id = $1`, [id]);
+}
+
+// ---------------------------------------------------------------- guest upgrade
 await db.exec(`update auth.users set is_anonymous = false, email = 'g@example.com' where id = '${G}'`);
 const gu = (await db.query(`select is_guest, (select count(*)::int from community_members where user_id = $1) follows from profiles where id = $1`, [G])).rows[0];
 !gu.is_guest && gu.follows === 10 ? ok('guest who links an email becomes a member and follows the defaults') : fail(JSON.stringify(gu));

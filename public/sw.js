@@ -20,13 +20,31 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
+  if (req.method === 'POST' && url.pathname === `${BASE}share-video`) {
+    e.respondWith(receiveVideoLink(req));
+    return;
+  }
+  if (req.method !== 'GET') return;
   if (url.pathname.startsWith(`${BASE}assets/`)) e.respondWith(cacheFirst(req));
   else if (req.mode === 'navigate') e.respondWith(networkFirst(req, SHELL, true));
   else if (/\.(png|svg|webmanifest)$/.test(url.pathname)) e.respondWith(networkFirst(req, STATIC, false));
 });
+
+// Installed PWA share target. Keep the incoming link in the fragment, out of
+// HTTP requests and cache keys. The composer validates the source before use.
+async function receiveVideoLink(req) {
+  const target = new URL('#/submit/video', self.registration.scope);
+  try {
+    if (req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() === 'application/x-www-form-urlencoded') {
+      const form = await req.formData();
+      const value = form.get('url')?.trim() || form.get('text')?.trim() || '';
+      if (value.length <= 4096 && /https?:\/\/[^\s/]+/i.test(value)) target.hash += '/' + encodeURIComponent(value);
+    }
+  } catch { /* Missing or malformed data opens the empty composer. */ }
+  return Response.redirect(target.href, 303);
+}
 
 async function cacheFirst(req) {
   const c = await caches.open(STATIC), hit = await c.match(req);

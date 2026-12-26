@@ -13,6 +13,7 @@ import { renderStats } from './views/stats.js';
 import { renderDirectory, renderCommunityForm } from './views/communities.js';
 import { renderJudge } from './views/judge.js';
 import { renderShorts, closeShorts } from './views/shorts.js';
+import { receiveVideo } from './video-links.js';
 
 /* ---------- router
    #/ (home: followed)  #/popular  #/gems  #/saved  #/c/<slug>  #/c/<slug>/settings  #/communities  #/communities/new
@@ -20,6 +21,12 @@ import { renderShorts, closeShorts } from './views/shorts.js';
 function parse() {
   const parts = currentHash().replace(/^#\/?/, '').split('/').filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
   const [a, b, c, d] = parts;
+  if (a === 'submit' && b === 'video' && c) {
+    // Strip the shared text before saving the post-login route.
+    history.replaceState(history.state, '', BASE_PATH + location.search + '#/submit/video');
+    if (!receiveVideo(c)) toast('Flow 공유 링크나 YouTube 영상 주소를 붙여 넣어 주세요.');
+    return { name: 'compose', mode: 'new', slug: 'video', incoming: true };
+  }
   if (!a) return { name: 'feed', special: 'home' };
   if (a === 'c' && b && c === 'settings') return { name: 'cform', slug: b };
   if (a === 'c' && b) return { name: 'feed', slug: b };
@@ -44,6 +51,7 @@ async function route() {
   if (prev.name === 'post' && !(v.name === 'post' && v.id === prev.id)) closePost();
   if (prev.name === 'compose' && location.hash !== S.c?.hash) closeCompose();
   S.view = v; renderBoards(); trackView(v);
+  $('#newBtn').href = v.name === 'feed' && v.slug === 'video' ? '#/submit/video' : '#/submit';
   if (v.name !== 'post') document.title = 'Slop';
   const samePage = prev.name === v.name && prev.id === v.id && prev.slug === v.slug && prev.special === v.special;
   if (!samePage) scrollTo(0, 0);

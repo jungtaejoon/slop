@@ -1,5 +1,7 @@
-import { api, S, $, app, KINDS, FLAIRS, voteBox, verdictInner, who, avatarHtml, sandboxFrame, savePrefs, loadMyVotes, canWrite, isMod, isCommunityMod, remember, commLink, requireLogin, toast, errMsg, go, vote, icon, kindPill, aiBadge } from '../core.js';
+import { api, S, $, app, KINDS, FLAIRS, voteBox, verdictInner, who, avatarHtml, sandboxFrame, savePrefs, loadMyVotes, canWrite, isMod, isCommunityMod, remember, commLink, requireLogin, toast, errMsg, go, vote, icon, kindPill, aiBadge, shareUrl, openShare, copyShareLink } from '../core.js';
 import { esc, md, safeUrl, safeImgs, domain, ago, diffHtml, ytId, readMins } from '../text.js';
+import { tt } from '../i18n.js';
+import { videoSource } from '../video-links.js';
 
 export function closePost() { S.d?.unsub?.(); S.d = null; }
 
@@ -7,6 +9,8 @@ export async function renderPost(v) {
   if (S.d?.id === v.id) { S.d.sel = v.n; drawArticle(); drawSide(); return; }
   closePost();
   const d = S.d = { id: v.id, sel: v.n, versions: [], comments: [], loaded: false, tab: 'run', collapsed: new Set(), expanded: new Set(), replyTo: null, editing: null, drafts: {}, flair: 'opinion', delArm: false };
+  d.justPublished = S.justPublishedVideoId === v.id;
+  S.justPublishedVideoId = null;
   const pre = app.querySelector('.article.prerender'); // static copy on /p/<id>/ pages: keep it until the post loads
   app.innerHTML = `<a class="crumb" href="#/" id="crumb">← 게시판으로</a><div class="layout"><div style="min-width:0"><div id="pArticle">${pre ? pre.outerHTML : '<div class="skel skel-load" style="height:320px" role="status"><span class="spin" aria-hidden="true"></span><span>글을 불러오는 중…</span></div>'}</div><div id="pThread"></div></div><aside class="side" id="pSide"></aside></div>`;
   try {
@@ -56,16 +60,31 @@ function editionBar(p, v, mine) {
 
 const curVer = () => { const vs = S.d.versions; if (!vs.length) return null; return vs.find((x) => x.n === S.d.sel) || vs[vs.length - 1]; };
 
+function shareNudge(p, freshPath) {
+  if (freshPath) return `<div class="nudge">
+    <div><b role="status">올렸어요</b>${api.mode === 'demo' ? '<div class="hint">데모 링크는 이 브라우저에서만 열려요.</div>' : ''}</div>
+    <div class="row">
+      <button type="button" class="btn sm gem" id="shareNewVideo">${icon('share')}<span>공유하기</span></button>
+      <button type="button" class="btn sm" id="copyVideoLink">${icon('copy')}<span>링크 복사</span></button>
+    </div>
+    <input type="text" id="videoPostUrl" hidden readonly aria-label="공유 주소" value="${esc(shareUrl(freshPath))}">
+  </div>`;
+  if (Date.now() - p.createdAt >= 3 * 864e5 || p.up + p.down >= 3) return '';
+  return `<div class="nudge"><div><b>판정을 더 받아 보세요.</b> 친구나 단톡방, 관련 커뮤니티에 공유하면 보석인지 슬롭인지 금방 모여요.</div><button class="btn sm gem" data-act="share" data-id="${p.id}" data-title="${esc(p.title)}">공유하기</button></div>`;
+}
+
 function drawArticle() {
   const d = S.d, p = d?.post, el = $('#pArticle'); if (!p || !el) return;
   const v = curVer() || { n: p.version, title: p.title, body: p.body, url: p.url, images: p.images, code: p.code, prompt: p.prompt };
   const latest = d.versions.length ? d.versions[d.versions.length - 1].n : p.version, old = v.n !== latest, prev = d.versions.find((x) => x.n === v.n - 1);
   const mine = api.me && p.authorId === api.me.id, canMod = isCommunityMod(p.communityId);
+  const freshPath = d.justPublished && p.kind === 'link' && p.community?.slug === 'video' ? `#/p/${encodeURIComponent(p.id)}` : '';
   let main = '';
   if (p.kind === 'link' && safeUrl(v.url)) {
     const yt = ytId(v.url);
     if (yt) main += `<button type="button" class="ytbox" data-yt="${yt}" aria-label="영상 재생"><img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="" referrerpolicy="no-referrer"><i>${icon('play')}</i></button>`;
-    main += `<a class="linkcard" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><span class="lc-ic">${icon('ext')}</span><span class="lc-t"><span class="d">${esc(domain(v.url))}</span><span>${esc(v.url)}</span></span></a><p class="trustnote">${icon('ext')}<span>Slop 밖의 사이트예요. 새 탭에서 열려요.</span></p>`;
+    const label = p.community?.slug === 'video' && videoSource(v.url) === 'flow' ? tt('Flow에서 영상 보기') : domain(v.url);
+    main += `<a class="linkcard" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><span class="lc-ic">${icon('ext')}</span><span class="lc-t"><span class="d">${esc(label)}</span><span>${esc(v.url)}</span></span></a><p class="trustnote">${icon('ext')}<span>Slop 밖의 사이트예요. 새 탭에서 열려요.</span></p>`;
   }
   const imgs = safeImgs(v.images);
   if ((p.kind === 'image' || p.kind === 'link') && imgs.length) main += `<div class="gallery${imgs.length === 1 ? ' one' : imgs.length === 2 ? ' two' : ''}">${imgs.map((u, i) => `<a href="${esc(u)}" data-lb="${i}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join('')}</div>${imgs.length > 1 ? `<p class="trustnote"><span>이미지 ${imgs.length}장 · 눌러서 크게 보기</span></p>` : ''}`;
@@ -87,7 +106,7 @@ function drawArticle() {
     <h1 lang="${/[가-힣]/.test(v.title || p.title) ? 'ko' : 'en'}">${esc(v.title || p.title)}</h1>
     ${p.remixOf ? `<div class="muted" style="font-size:13px;margin:-4px 0 8px">↳ 리믹스 원본: <a href="#/p/${esc(p.remixOf)}${p.remixOfVersion ? '/v/' + p.remixOfVersion : ''}"><span${p.remixTitle ? ' data-ugc' : ''}>${esc(p.remixTitle || '원본 글')}</span>${p.remixOfVersion ? ` v${p.remixOfVersion}` : ''}</a></div>` : ''}
     ${p.hidden ? `<div class="banner warnb" style="margin:0 0 8px">운영자가 숨긴 글이에요${p.hiddenReason ? ` (사유: ${esc(p.hiddenReason)})` : ''}. 작성자와 운영자에게만 보여요.</div>` : ''}
-    ${mine && Date.now() - p.createdAt < 3 * 864e5 && p.up + p.down < 3 && !p.hidden ? `<div class="nudge"><div><b>판정을 더 받아 보세요.</b> 친구나 단톡방, 관련 커뮤니티에 공유하면 보석인지 슬롭인지 금방 모여요.</div><button class="btn sm gem" data-act="share" data-id="${p.id}" data-title="${esc(p.title)}">공유하기</button></div>` : ''}
+    ${mine && !p.hidden ? shareNudge(p, freshPath) : ''}
     ${editionBar(p, v, mine)}
     ${old ? `<div class="oldver">지금 v${v.n}을 보고 있어요. 최신은 v${latest}이에요. <a href="#/p/${p.id}">최신 보기</a></div>` : ''}</div>
     ${main}
@@ -101,6 +120,10 @@ function drawArticle() {
       ${api.me && !mine && p.authorId ? `<button class="btn ghost" data-act="block" data-id="${esc(p.authorId)}" data-name="${esc(p.author?.name || '')}">작성자 차단</button>` : ''}</div>
     ${canMod ? modBar(p) : ''}
   </div></article>`;
+  if (mine && !p.hidden && freshPath) {
+    $('#shareNewVideo').onclick = () => openShare(freshPath, p.title);
+    $('#copyVideoLink').onclick = () => copyShareLink($('#videoPostUrl'));
+  }
   const vsel = $('#verSel'); if (vsel) vsel.onchange = () => go(`/p/${p.id}${+vsel.value === latest ? '' : '/v/' + vsel.value}`);
   const sb = $('#stageBody');
   if (sb) {
