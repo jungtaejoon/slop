@@ -23,8 +23,8 @@ export function inlineVideo(url, images, title) {
   if (!clip) return '';
   const poster = safeImgs(images)[0];
   return `<div class="inline-video ${clip.format}">
-    <video controls playsinline preload="none" src="${esc(clip.src)}" aria-label="${esc(title)}"${poster ? ` poster="${esc(poster)}"` : ''}></video>
-    <button type="button" class="inline-start" aria-label="영상 재생">${icon('play')}</button>
+    <video playsinline preload="none" src="${esc(clip.src)}" aria-label="${esc(title)}"${poster ? ` poster="${esc(poster)}"` : ''}></video>
+    <button type="button" class="inline-start" aria-label="영상 재생"><i>${icon('play')}</i></button>
     <div class="inline-error" hidden><span role="status">영상을 불러오지 못했어요.</span><button type="button" class="btn sm">다시 시도</button></div>
   </div>`;
 }
@@ -46,6 +46,8 @@ export function bindVideoPlayers(root) {
     const box = button.closest('.inline-video'), video = box.querySelector('video');
     const error = box.querySelector('.inline-error');
     if (!error.hidden) { error.hidden = true; video.load(); }
+    // Keep the idle poster free of the native 0:00 loading controls.
+    video.controls = true;
     video.focus({ preventScroll: true });
     video.play().catch(e => {
       if (e.name !== 'AbortError' && video.isConnected) error.hidden = false;

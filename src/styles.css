@@ -832,8 +832,11 @@ select.inline{border-radius:10px;border-color:var(--line);background-color:var(-
 .inline-video.portrait{max-width:min(390px,38.25dvh);aspect-ratio:9/16}
 .post .inline-video.portrait,.judge-card .inline-video.portrait{max-width:min(320px,32dvh)}
 .inline-video video{display:block;width:100%;height:100%;object-fit:contain}
-.inline-start{position:absolute;inset:0;display:grid;place-items:center;margin:auto;width:62px;height:62px;background:rgb(0 0 0 / .64);border:1px solid rgb(255 255 255 / .6);border-radius:50%;color:white;cursor:pointer}
-.inline-start:hover,.inline-start:focus-visible{background:var(--gem)}
+.inline-start{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:transparent;color:white;cursor:pointer}
+.inline-start i{display:grid;place-items:center;width:62px;height:62px;background:rgb(0 0 0 / .64);border:1px solid rgb(255 255 255 / .6);border-radius:50%}
+.portrait .inline-start i{position:absolute;top:69%;left:50%;transform:translate(-50%,-50%)}
+.inline-start:hover i,.inline-start:focus-visible i{background:var(--gem)}
+.inline-start:focus-visible{outline-offset:-3px}
 .inline-start svg{width:26px;height:26px;margin-left:3px}
 .inline-error{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:12px;background:rgb(0 0 0 / .82);text-align:center}
 .ytbox{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:16/9;margin-bottom:10px}
