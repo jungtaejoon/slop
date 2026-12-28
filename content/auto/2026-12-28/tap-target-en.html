@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tap Target Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:640px;padding:16px;font:16px/1.5 system-ui,sans-serif;background:#fbfaf7;color:#1f2933}
+h1{font-size:21px;margin:0 0 4px}p{margin:6px 0}.s{color:#52606d;font-size:14px}
+#a{position:relative;height:min(56vh,400px);margin:10px 0;background:#fff;border:3px solid #7b8794;border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#x{position:absolute;background:#0b5c55;border-radius:3px}
+button{width:100%;padding:12px;font:inherit;font-weight:600;border:0;border-radius:8px;background:#0b5c55;color:#fff;cursor:pointer}button:disabled{background:#9aa5b1;cursor:default}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}th,td{padding:7px 4px;border-top:1px solid #d9d4c7;text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:#52606d}
+#v{font-size:18px;font-weight:700;margin-top:12px}
+</style></head><body>
+<h1>Tap Target Test</h1><p class="s">25 squares appear one at a time, in five sizes from 16 to 56 px. Tap each one once, as fast as you comfortably can. A tap outside the square counts as a miss. Best tried on a phone, with your thumb.</p>
+<div id="a"><div id="x" hidden></div></div>
+<p id="m" class="s" role="status">Press start, then tap the squares inside the box.</p>
+<button id="b">Start</button>
+<div id="res" hidden><p id="v"></p><table><thead><tr><th scope="col">Size</th><th scope="col">Hits</th><th scope="col">Avg. time</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="s" id="pt"></p><p class="s">For comparison: WCAG 2.2 asks for at least 24 px (level AA) and 44 px (level AAA). Apple recommends 44 pt and Android 48 dp.</p></div>
+<script>
+const $=i=>document.getElementById(i),S=[16,24,32,44,56],N=5,M=10;let q=[],i=0,t0=0,r={},cur=0,pt="";
+$("b").onclick=()=>{q=[];r={};S.forEach(s=>{r[s]={h:0,t:0};for(let k=0;k<N;k++)q.push(s)});
+for(let k=q.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[q[k],q[j]]=[q[j],q[k]]}
+i=0;$("res").hidden=true;$("b").disabled=true;$("a").style.borderColor="";$("a").scrollIntoView({block:"nearest"});next("")};
+function next(last){if(i>=q.length)return done();cur=q[i];const a=$("a"),x=$("x");
+x.style.width=x.style.height=cur+"px";x.style.left=M+Math.random()*(a.clientWidth-cur-2*M)+"px";x.style.top=M+Math.random()*(a.clientHeight-cur-2*M)+"px";x.hidden=false;
+$("m").textContent=(i+1)+" / "+q.length+(last?" · last tap: "+last:"");t0=performance.now()}
+$("a").onpointerdown=e=>{if($("x").hidden)return;e.preventDefault();pt=e.pointerType||"unknown";
+const b=$("x").getBoundingClientRect(),ok=e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom;
+if(ok){r[cur].h++;r[cur].t+=performance.now()-t0}
+$("a").style.borderColor=ok?"#0b5c55":"#a3290f";i++;next(ok?"hit":"miss")};
+function done(){$("x").hidden=true;$("b").disabled=false;$("b").textContent="Try again";$("m").textContent="Done.";$("tb").textContent="";
+let best=0;for(let k=S.length-1;k>=0&&r[S[k]].h==N;k--)best=S[k];
+S.forEach(s=>{const o=r[s],tr=document.createElement("tr");[s+" px",o.h+" / "+N,o.h?Math.round(o.t/o.h)+" ms":"–"].forEach(c=>{const d=document.createElement("td");d.textContent=c;tr.append(d)});$("tb").append(tr)});
+$("v").textContent=best?"Smallest size you hit every time (and every larger size too): "+best+" px":"You missed at least once even at 56 px. Try again a little slower.";
+$("pt").textContent="Input used: "+({touch:"finger (touch)",mouse:"mouse",pen:"pen"}[pt]||pt)+". Five taps per size is a small sample, so run it twice.";$("res").hidden=false}
+</script>
+</body></html>

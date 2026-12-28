@@ -142,3 +142,15 @@ KO: https://slop.ai.kr/p/660a583a-ec4d-4eb3-9bd8-46bffc039dc9/ · EN: https://sl
 **X / Threads (Korean, no emoji)**
 
 > 처음엔 맞다가 뒤로 갈수록 밀리는 자막, 몇 초 당기는 것만으로는 안 고쳐져요. 앞쪽 대사 하나와 뒤쪽 대사 하나의 시각만 알려 주면 나머지를 비율대로 맞춰 주는 파이썬 스크립트예요. 원본은 그대로 둬요. srt만 되고 smi는 안 돼요. 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/660a583a-ec4d-4eb3-9bd8-46bffc039dc9/?utm_source=threads
+
+## 2026-12-28: Tap target test / 터치 영역 테스트 (drafts, not posted)
+
+KO: https://slop.ai.kr/p/23f44eff-84ae-45c9-966c-68168014dc80/ · EN: https://slop.ai.kr/p/f22e0b3b-b328-4bd8-967a-aa75c323d159/
+
+**X (English)**
+
+> How small a button can your thumb actually hit? 25 squares from 16 to 56 px, one tap each, then a table of hits and speed per size next to the 24/44 px guidelines. Only 5 taps per size. Gem or slop? https://slop.ai.kr/p/f22e0b3b-b328-4bd8-967a-aa75c323d159/?utm_source=x
+
+**X / Threads (Korean, no emoji)**
+
+> 내 엄지는 얼마나 작은 버튼까지 정확히 누를 수 있을까요? 16px부터 56px까지 네모가 25번 나와요. 한 번씩 누르면 크기별로 몇 번 맞혔는지, 얼마나 걸렸는지 표로 보여 주고 접근성 기준(24px, 44px)과 비교해 줘요. 크기마다 5번뿐이라 운을 좀 타요. 30초면 끝나요. 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/23f44eff-84ae-45c9-966c-68168014dc80/?utm_source=threads

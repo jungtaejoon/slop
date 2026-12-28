@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>터치 영역 테스트</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:640px;padding:16px;font:16px/1.5 system-ui,sans-serif;background:#fbfaf7;color:#1f2933}
+h1{font-size:21px;margin:0 0 4px}p{margin:6px 0}.s{color:#52606d;font-size:14px}
+#a{position:relative;height:min(56vh,400px);margin:10px 0;background:#fff;border:3px solid #7b8794;border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#x{position:absolute;background:#0b5c55;border-radius:3px}
+button{width:100%;padding:12px;font:inherit;font-weight:600;border:0;border-radius:8px;background:#0b5c55;color:#fff;cursor:pointer}button:disabled{background:#9aa5b1;cursor:default}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}th,td{padding:7px 4px;border-top:1px solid #d9d4c7;text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:#52606d}
+#v{font-size:18px;font-weight:700;margin-top:12px}
+</style></head><body>
+<h1>터치 영역 테스트</h1><p class="s">16px부터 56px까지 다섯 가지 크기의 네모가 하나씩, 모두 25번 나와요. 편한 만큼 빠르게 한 번씩 눌러 주세요. 네모 밖을 누르면 빗나간 것으로 세요. 휴대폰에서 엄지로 해 보는 걸 권해요.</p>
+<div id="a"><div id="x" hidden></div></div>
+<p id="m" class="s" role="status">시작을 누른 뒤, 상자 안에 나오는 네모를 눌러 주세요.</p>
+<button id="b">시작</button>
+<div id="res" hidden><p id="v"></p><table><thead><tr><th scope="col">크기</th><th scope="col">맞힌 횟수</th><th scope="col">평균 시간</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="s" id="pt"></p><p class="s">비교 기준: 웹 접근성 지침 WCAG 2.2는 최소 24px(AA 등급), 권장 44px(AAA 등급)을 요구해요. 애플은 44pt, 안드로이드는 48dp를 권장해요.</p></div>
+<script>
+const $=i=>document.getElementById(i),S=[16,24,32,44,56],N=5,M=10;let q=[],i=0,t0=0,r={},cur=0,pt="";
+$("b").onclick=()=>{q=[];r={};S.forEach(s=>{r[s]={h:0,t:0};for(let k=0;k<N;k++)q.push(s)});
+for(let k=q.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[q[k],q[j]]=[q[j],q[k]]}
+i=0;$("res").hidden=true;$("b").disabled=true;$("a").style.borderColor="";$("a").scrollIntoView({block:"nearest"});next("")};
+function next(last){if(i>=q.length)return done();cur=q[i];const a=$("a"),x=$("x");
+x.style.width=x.style.height=cur+"px";x.style.left=M+Math.random()*(a.clientWidth-cur-2*M)+"px";x.style.top=M+Math.random()*(a.clientHeight-cur-2*M)+"px";x.hidden=false;
+$("m").textContent=(i+1)+" / "+q.length+(last?" · 방금: "+last:"");t0=performance.now()}
+$("a").onpointerdown=e=>{if($("x").hidden)return;e.preventDefault();pt=e.pointerType||"알 수 없음";
+const b=$("x").getBoundingClientRect(),ok=e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom;
+if(ok){r[cur].h++;r[cur].t+=performance.now()-t0}
+$("a").style.borderColor=ok?"#0b5c55":"#a3290f";i++;next(ok?"맞힘":"빗나감")};
+function done(){$("x").hidden=true;$("b").disabled=false;$("b").textContent="다시 하기";$("m").textContent="끝났어요.";$("tb").textContent="";
+let best=0;for(let k=S.length-1;k>=0&&r[S[k]].h==N;k--)best=S[k];
+S.forEach(s=>{const o=r[s],tr=document.createElement("tr");[s+"px",o.h+" / "+N,o.h?Math.round(o.t/o.h)+"ms":"–"].forEach(c=>{const d=document.createElement("td");d.textContent=c;tr.append(d)});$("tb").append(tr)});
+$("v").textContent=best?"한 번도 안 빗나간 가장 작은 크기(그보다 큰 크기도 전부 맞힘): "+best+"px":"56px에서도 한 번 이상 빗나갔어요. 조금 천천히 다시 해 보세요.";
+$("pt").textContent="입력 방식: "+({touch:"손가락(터치)",mouse:"마우스",pen:"펜"}[pt]||pt)+". 크기마다 5번뿐이라 표본이 작아요. 두 번은 해 보세요.";$("res").hidden=false}
+</script>
+</body></html>
