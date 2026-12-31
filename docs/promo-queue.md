@@ -154,3 +154,15 @@ KO: https://slop.ai.kr/p/23f44eff-84ae-45c9-966c-68168014dc80/ · EN: https://sl
 **X / Threads (Korean, no emoji)**
 
 > 내 엄지는 얼마나 작은 버튼까지 정확히 누를 수 있을까요? 16px부터 56px까지 네모가 25번 나와요. 한 번씩 누르면 크기별로 몇 번 맞혔는지, 얼마나 걸렸는지 표로 보여 주고 접근성 기준(24px, 44px)과 비교해 줘요. 크기마다 5번뿐이라 운을 좀 타요. 30초면 끝나요. 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/23f44eff-84ae-45c9-966c-68168014dc80/?utm_source=threads
+
+## 2026-12-31: New Year's resolution prompt / 새해 결심 프롬프트 (drafts, not posted)
+
+KO: https://slop.ai.kr/p/b3090769-22eb-417f-87c6-32f1c8b36817/ · EN: https://slop.ai.kr/p/af4eaede-7e3a-4f20-9636-55196f24d956/
+
+**X (English)**
+
+> Tell an AI your New Year's resolution and you get a pep talk. This prompt bans praise: 3 questions first, the week it will likely break, a 5-minute version, and a date to keep or drop it. Not a new idea, untested. Gem or slop? https://slop.ai.kr/p/af4eaede-7e3a-4f20-9636-55196f24d956/?utm_source=x
+
+**X / Threads (Korean, no emoji)**
+
+> 새해 결심을 AI에게 말하면 응원과 계획표만 돌아오죠. 이 프롬프트는 칭찬을 막고, 먼저 질문 세 개를 한 다음, 결심이 어느 주에 끊길지 짚고, 5분짜리로 줄여 줘요. 3주 뒤에 계속할지 그만둘지 정할 날짜도 잡아 줘요. 새로운 방법은 아니고 효과를 확인한 것도 아니에요. 써 보고 보석인지 슬롭인지 판정해 주세요. https://slop.ai.kr/p/b3090769-22eb-417f-87c6-32f1c8b36817/?utm_source=threads
