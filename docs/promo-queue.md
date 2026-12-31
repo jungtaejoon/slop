@@ -161,7 +161,7 @@ KO: https://slop.ai.kr/p/b3090769-22eb-417f-87c6-32f1c8b36817/ · EN: https://sl
 
 **X (English)**
 
-> Tell an AI your New Year's resolution and you get a pep talk. This prompt bans praise: 3 questions first, the week it will likely break, a 5-minute version, and a date to keep or drop it. Not a new idea, untested. Gem or slop? https://slop.ai.kr/p/af4eaede-7e3a-4f20-9636-55196f24d956/?utm_source=x
+> Tell an AI your New Year's resolution and you get a pep talk. This prompt bans praise: 3 questions first, the week it will likely break, then a 5-minute version. Untested. Gem or slop? https://slop.ai.kr/p/af4eaede-7e3a-4f20-9636-55196f24d956/?utm_source=x
 
 **X / Threads (Korean, no emoji)**
 
